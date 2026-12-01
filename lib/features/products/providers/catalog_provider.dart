@@ -7,7 +7,7 @@ import '../../../data/repositories/catalog_repository.dart';
 
 class CatalogProvider extends ChangeNotifier {
   CatalogProvider({CatalogRepository? repository})
-      : _repository = repository ?? CatalogRepository();
+    : _repository = repository ?? CatalogRepository();
 
   final CatalogRepository _repository;
 
@@ -49,7 +49,11 @@ class CatalogProvider extends ChangeNotifier {
     String? description,
   }) async {
     try {
-      await _repository.saveCategory(id: id, name: name, description: description);
+      await _repository.saveCategory(
+        id: id,
+        name: name,
+        description: description,
+      );
       await loadAll(silent: true);
       return null;
     } catch (e) {

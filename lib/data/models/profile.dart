@@ -6,6 +6,7 @@ class Profile {
     required this.fullName,
     required this.role,
     required this.isActive,
+    this.email,
     this.createdAt,
     this.updatedAt,
   });
@@ -14,6 +15,7 @@ class Profile {
   final String? fullName;
   final UserRole role;
   final bool isActive;
+  final String? email;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -33,6 +35,7 @@ class Profile {
       fullName: map['full_name'] as String?,
       role: role,
       isActive: map['is_active'] as bool? ?? true,
+      email: map['email'] as String?,
       createdAt: _date(map['created_at']),
       updatedAt: _date(map['updated_at']),
     );

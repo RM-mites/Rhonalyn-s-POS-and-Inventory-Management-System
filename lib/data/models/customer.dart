@@ -1,4 +1,4 @@
-﻿class Customer {
+class Customer {
   const Customer({
     required this.id,
     required this.name,
@@ -23,8 +23,9 @@
   final bool isActive;
   final DateTime? createdAt;
 
-  double get availableCredit =>
-      creditLimit <= 0 ? double.infinity : (creditLimit - balance).clamp(0, creditLimit);
+  double get availableCredit => creditLimit <= 0
+      ? double.infinity
+      : (creditLimit - balance).clamp(0, creditLimit);
 
   bool get hasBalance => balance > 0;
 

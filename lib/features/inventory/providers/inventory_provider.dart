@@ -6,7 +6,7 @@ import '../../../data/repositories/inventory_repository.dart';
 
 class InventoryProvider extends ChangeNotifier {
   InventoryProvider({InventoryRepository? repository})
-      : _repository = repository ?? InventoryRepository();
+    : _repository = repository ?? InventoryRepository();
 
   final InventoryRepository _repository;
 

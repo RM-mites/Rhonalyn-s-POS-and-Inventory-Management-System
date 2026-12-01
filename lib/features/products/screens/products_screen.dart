@@ -49,9 +49,7 @@ class _ProductsScreenState extends State<ProductsScreen>
               Expanded(
                 child: Text(
                   'Products & Variants',
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
+                  style: Theme.of(context).textTheme.headlineSmall
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
@@ -169,8 +167,12 @@ class _ProductTile extends StatelessWidget {
                 : theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(
+          product.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
         subtitle: Text(
           '$catName • ${formatPeso(product.basePrice)}'
           '${product.isMadeToOrder ? ' • Made to order' : ' • Stock: ${product.totalStock}'}'
@@ -211,8 +213,11 @@ class _ProductTile extends StatelessWidget {
                     ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      title: Text(v.label, maxLines: 1,
-                          overflow: TextOverflow.ellipsis),
+                      title: Text(
+                        v.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       subtitle: Text(
                         [
                           if (v.size != null) 'Size: ${v.size}',
@@ -281,12 +286,19 @@ class _CategoriesTab extends StatelessWidget {
                       elevation: 0,
                       child: ListTile(
                         leading: const Icon(Icons.category_outlined),
-                        title: Text(c.name, maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
-                        subtitle: c.description == null || c.description!.isEmpty
+                        title: Text(
+                          c.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle:
+                            c.description == null || c.description!.isEmpty
                             ? null
-                            : Text(c.description!, maxLines: 2,
-                                overflow: TextOverflow.ellipsis),
+                            : Text(
+                                c.description!,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                         trailing: Wrap(
                           spacing: 4,
                           children: [
@@ -334,8 +346,10 @@ class _ErrorView extends StatelessWidget {
   }
 }
 
-Future<void> _openCategoryForm(BuildContext context,
-    {Category? existing}) async {
+Future<void> _openCategoryForm(
+  BuildContext context, {
+  Category? existing,
+}) async {
   final nameCtrl = TextEditingController(text: existing?.name ?? '');
   final descCtrl = TextEditingController(text: existing?.description ?? '');
   final formKey = GlobalKey<FormState>();
@@ -359,8 +373,9 @@ Future<void> _openCategoryForm(BuildContext context,
               const SizedBox(height: 12),
               TextFormField(
                 controller: descCtrl,
-                decoration:
-                    const InputDecoration(labelText: 'Description (optional)'),
+                decoration: const InputDecoration(
+                  labelText: 'Description (optional)',
+                ),
                 maxLines: 2,
               ),
             ],
@@ -369,16 +384,17 @@ Future<void> _openCategoryForm(BuildContext context,
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel')),
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancel'),
+        ),
         FilledButton(
           onPressed: () async {
             if (!formKey.currentState!.validate()) return;
             final err = await ctx.read<CatalogProvider>().saveCategory(
-                  id: existing?.id,
-                  name: nameCtrl.text,
-                  description: descCtrl.text,
-                );
+              id: existing?.id,
+              name: nameCtrl.text,
+              description: descCtrl.text,
+            );
             if (!ctx.mounted) return;
             if (err != null) {
               ScaffoldMessenger.of(ctx)
@@ -405,22 +421,26 @@ Future<void> _confirmDeleteCategory(BuildContext context, Category c) async {
     context: context,
     builder: (ctx) => AlertDialog(
       title: const Text('Delete category'),
-      content: Text('Delete "${c.name}"? Products in it will become uncategorized.'),
+      content: Text(
+        'Delete "${c.name}"? Products in it will become uncategorized.',
+      ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel')),
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancel'),
+        ),
         FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete')),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Delete'),
+        ),
       ],
     ),
   );
   if (ok != true || !context.mounted) return;
   final err = await context.read<CatalogProvider>().deleteCategory(c.id);
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(err ?? 'Category deleted.')));
+  ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(err ?? 'Category deleted.')));
 }
 
 Future<void> _confirmDeleteProduct(BuildContext context, Product p) async {
@@ -429,14 +449,17 @@ Future<void> _confirmDeleteProduct(BuildContext context, Product p) async {
     builder: (ctx) => AlertDialog(
       title: const Text('Delete product'),
       content: Text(
-          'Delete "${p.name}" and all its variants? This cannot be undone.'),
+        'Delete "${p.name}" and all its variants? This cannot be undone.',
+      ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel')),
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancel'),
+        ),
         FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete')),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Delete'),
+        ),
       ],
     ),
   );
@@ -495,11 +518,10 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     _existingSku = p?.sku ?? '';
     _desc = TextEditingController(text: p?.description ?? '');
     _basePrice = TextEditingController(
-        text: p != null ? p.basePrice.toStringAsFixed(2) : '');
-    final defaultThreshold = context
-            .read<SettingsProvider>()
-            .settings
-            ?.defaultLowStockThreshold ??
+      text: p != null ? p.basePrice.toStringAsFixed(2) : '',
+    );
+    final defaultThreshold =
+        context.read<SettingsProvider>().settings?.defaultLowStockThreshold ??
         5;
     _lowStock = TextEditingController(
       text: (p?.lowStockThreshold ?? defaultThreshold).toString(),
@@ -524,33 +546,37 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     for (var i = 0; i < _variants.length; i++) {
       final v = _variants[i];
       if (v.label.trim().isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Variant ${i + 1}: label is required.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Variant ${i + 1}: label is required.')),
+        );
         return;
       }
       if (v.price < 0 || v.stockQty < 0) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Variant ${i + 1}: price/stock cannot be negative.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Variant ${i + 1}: price/stock cannot be negative.'),
+          ),
+        );
         return;
       }
     }
     setState(() => _saving = true);
     final err = await context.read<CatalogProvider>().saveProduct(
-          id: widget.existing?.id,
-          name: _name.text,
-          sku: _existingSku.trim().isEmpty
-              ? generateItemCode('P')
-              : _existingSku.trim(),
-          categoryId: _categoryId,
-          description: _desc.text,
-          basePrice: double.tryParse(_basePrice.text.trim()) ?? 0,
-          isMadeToOrder: _madeToOrder,
-          lowStockThreshold: int.tryParse(_lowStock.text.trim()) ?? 5,
-          imageUrl: null,
-          isActive: _active,
-          variants: _variants,
-          deletedVariantIds: _deletedVariantIds,
-        );
+      id: widget.existing?.id,
+      name: _name.text,
+      sku: _existingSku.trim().isEmpty
+          ? generateItemCode('P')
+          : _existingSku.trim(),
+      categoryId: _categoryId,
+      description: _desc.text,
+      basePrice: double.tryParse(_basePrice.text.trim()) ?? 0,
+      isMadeToOrder: _madeToOrder,
+      lowStockThreshold: int.tryParse(_lowStock.text.trim()) ?? 5,
+      imageUrl: null,
+      isActive: _active,
+      variants: _variants,
+      deletedVariantIds: _deletedVariantIds,
+    );
     if (!mounted) return;
     setState(() => _saving = false);
     if (err != null) {
@@ -588,9 +614,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 TextFormField(
                   controller: _name,
                   decoration: const InputDecoration(labelText: 'Product name'),
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Required'
-                      : null,
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? 'Required' : null,
                 ),
                 const SizedBox(height: 12),
                 LayoutBuilder(
@@ -602,16 +627,23 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                         width: _fieldWidth(constraints.maxWidth, 3),
                         child: DropdownButtonFormField<String?>(
                           initialValue: _categoryId,
-                          decoration: const InputDecoration(labelText: 'Category'),
+                          decoration: const InputDecoration(
+                            labelText: 'Category',
+                          ),
                           isExpanded: true,
                           items: [
                             const DropdownMenuItem<String?>(
-                                value: null, child: Text('Uncategorized')),
+                              value: null,
+                              child: Text('Uncategorized'),
+                            ),
                             for (final c in categories)
                               DropdownMenuItem(
                                 value: c.id,
-                                child: Text(c.name, maxLines: 1,
-                                    overflow: TextOverflow.ellipsis),
+                                child: Text(
+                                  c.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                           ],
                           onChanged: (v) => setState(() => _categoryId = v),
@@ -621,14 +653,19 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                         width: _fieldWidth(constraints.maxWidth, 3),
                         child: TextFormField(
                           controller: _basePrice,
-                          decoration:
-                              const InputDecoration(labelText: 'Base price (₱)'),
-                          keyboardType:
-                              const TextInputType.numberWithOptions(decimal: true),
+                          decoration: const InputDecoration(
+                            labelText: 'Base price (₱)',
+                          ),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
                           inputFormatters: [
-                            FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))
+                            FilteringTextInputFormatter.allow(
+                              RegExp(r'[0-9.]'),
+                            ),
                           ],
-                          validator: (v) => (double.tryParse(v?.trim() ?? '') == null)
+                          validator: (v) =>
+                              (double.tryParse(v?.trim() ?? '') == null)
                               ? 'Invalid'
                               : null,
                         ),
@@ -638,10 +675,11 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                         child: TextFormField(
                           controller: _lowStock,
                           decoration: const InputDecoration(
-                              labelText: 'Low-stock threshold'),
+                            labelText: 'Low-stock threshold',
+                          ),
                           keyboardType: TextInputType.number,
                           inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly
+                            FilteringTextInputFormatter.digitsOnly,
                           ],
                         ),
                       ),
@@ -651,8 +689,9 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _desc,
-                  decoration:
-                      const InputDecoration(labelText: 'Description (optional)'),
+                  decoration: const InputDecoration(
+                    labelText: 'Description (optional)',
+                  ),
                   maxLines: 2,
                 ),
                 const SizedBox(height: 8),
@@ -686,11 +725,11 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text('Variants (${_variants.length})',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w600)),
+                      child: Text(
+                        'Variants (${_variants.length})',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
                     ),
                     OutlinedButton.icon(
                       onPressed: _addVariant,
@@ -704,7 +743,8 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 8),
                     child: Text(
-                        'Add at least one variant (size/color/material/price/stock).'),
+                      'Add at least one variant (size/color/material/price/stock).',
+                    ),
                   )
                 else
                   ..._variants.asMap().entries.map((e) {
@@ -718,8 +758,11 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                           .withValues(alpha: 0.3),
                       margin: const EdgeInsets.only(bottom: 8),
                       child: ListTile(
-                        title: Text(v.label, maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
+                        title: Text(
+                          v.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         subtitle: Text(
                           '${formatPeso(v.price)} • '
                           '${v.trackStock ? 'Stock: ${v.stockQty}' : 'Untracked'}'
@@ -733,8 +776,11 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                             IconButton(
                               icon: const Icon(Icons.edit_outlined),
                               onPressed: () async {
-                                final ok = await _editVariantDraft(context, v,
-                                    isNew: false);
+                                final ok = await _editVariantDraft(
+                                  context,
+                                  v,
+                                  isNew: false,
+                                );
                                 if (ok == true) setState(() {});
                               },
                             ),
@@ -757,13 +803,17 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
       ),
       actions: [
         TextButton(
-            onPressed: _saving ? null : () => Navigator.pop(context, false),
-            child: const Text('Cancel')),
+          onPressed: _saving ? null : () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
         FilledButton(
           onPressed: _saving ? null : _save,
           child: _saving
               ? const SizedBox(
-                  width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
               : const Text('Save product'),
         ),
       ],
@@ -771,8 +821,11 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   }
 }
 
-Future<bool?> _editVariantDraft(BuildContext context, VariantDraft draft,
-    {required bool isNew}) {
+Future<bool?> _editVariantDraft(
+  BuildContext context,
+  VariantDraft draft, {
+  required bool isNew,
+}) {
   final existingSku = draft.sku;
   final label = TextEditingController(text: draft.label);
   final size = TextEditingController(text: draft.size ?? '');
@@ -781,7 +834,8 @@ Future<bool?> _editVariantDraft(BuildContext context, VariantDraft draft,
   final price = TextEditingController(text: draft.price.toStringAsFixed(2));
   final stock = TextEditingController(text: draft.stockQty.toString());
   final threshold = TextEditingController(
-      text: draft.lowStockThreshold?.toString() ?? '');
+    text: draft.lowStockThreshold?.toString() ?? '',
+  );
   bool trackStock = draft.trackStock;
   bool active = draft.isActive;
   final formKey = GlobalKey<FormState>();
@@ -801,8 +855,9 @@ Future<bool?> _editVariantDraft(BuildContext context, VariantDraft draft,
                 children: [
                   TextFormField(
                     controller: label,
-                    decoration:
-                        const InputDecoration(labelText: 'Label (e.g. Walnut / Large)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Label (e.g. Walnut / Large)',
+                    ),
                     validator: (v) =>
                         (v == null || v.trim().isEmpty) ? 'Required' : null,
                   ),
@@ -816,16 +871,18 @@ Future<bool?> _editVariantDraft(BuildContext context, VariantDraft draft,
                           width: _fieldWidth(constraints.maxWidth, 2),
                           child: TextFormField(
                             controller: size,
-                            decoration:
-                                const InputDecoration(labelText: 'Size (optional)'),
+                            decoration: const InputDecoration(
+                              labelText: 'Size (optional)',
+                            ),
                           ),
                         ),
                         SizedBox(
                           width: _fieldWidth(constraints.maxWidth, 2),
                           child: TextFormField(
                             controller: color,
-                            decoration:
-                                const InputDecoration(labelText: 'Color (optional)'),
+                            decoration: const InputDecoration(
+                              labelText: 'Color (optional)',
+                            ),
                           ),
                         ),
                       ],
@@ -834,8 +891,9 @@ Future<bool?> _editVariantDraft(BuildContext context, VariantDraft draft,
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: material,
-                    decoration:
-                        const InputDecoration(labelText: 'Material (optional)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Material (optional)',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   LayoutBuilder(
@@ -847,12 +905,16 @@ Future<bool?> _editVariantDraft(BuildContext context, VariantDraft draft,
                           width: _fieldWidth(constraints.maxWidth, 3),
                           child: TextFormField(
                             controller: price,
-                            decoration:
-                                const InputDecoration(labelText: 'Price (₱)'),
-                            keyboardType:
-                                const TextInputType.numberWithOptions(decimal: true),
+                            decoration: const InputDecoration(
+                              labelText: 'Price (₱)',
+                            ),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
                             inputFormatters: [
-                              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[0-9.]'),
+                              ),
                             ],
                           ),
                         ),
@@ -860,11 +922,12 @@ Future<bool?> _editVariantDraft(BuildContext context, VariantDraft draft,
                           width: _fieldWidth(constraints.maxWidth, 3),
                           child: TextFormField(
                             controller: stock,
-                            decoration:
-                                const InputDecoration(labelText: 'Stock qty'),
+                            decoration: const InputDecoration(
+                              labelText: 'Stock qty',
+                            ),
                             keyboardType: TextInputType.number,
                             inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly
+                              FilteringTextInputFormatter.digitsOnly,
                             ],
                           ),
                         ),
@@ -873,10 +936,11 @@ Future<bool?> _editVariantDraft(BuildContext context, VariantDraft draft,
                           child: TextFormField(
                             controller: threshold,
                             decoration: const InputDecoration(
-                                labelText: 'Low-stock override'),
+                              labelText: 'Low-stock override',
+                            ),
                             keyboardType: TextInputType.number,
                             inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly
+                              FilteringTextInputFormatter.digitsOnly,
                             ],
                           ),
                         ),
@@ -890,12 +954,15 @@ Future<bool?> _editVariantDraft(BuildContext context, VariantDraft draft,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Switch(
-                          value: trackStock,
-                          onChanged: (v) => setD(() => trackStock = v)),
+                        value: trackStock,
+                        onChanged: (v) => setD(() => trackStock = v),
+                      ),
                       const Text('Track stock'),
                       const SizedBox(width: 8),
                       Switch(
-                          value: active, onChanged: (v) => setD(() => active = v)),
+                        value: active,
+                        onChanged: (v) => setD(() => active = v),
+                      ),
                       const Text('Active'),
                     ],
                   ),
@@ -906,8 +973,9 @@ Future<bool?> _editVariantDraft(BuildContext context, VariantDraft draft,
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
             onPressed: () {
               if (!formKey.currentState!.validate()) return;
@@ -916,9 +984,12 @@ Future<bool?> _editVariantDraft(BuildContext context, VariantDraft draft,
                   : existingSku.trim();
               draft.label = label.text.trim();
               draft.size = size.text.trim().isEmpty ? null : size.text.trim();
-              draft.color = color.text.trim().isEmpty ? null : color.text.trim();
-              draft.material =
-                  material.text.trim().isEmpty ? null : material.text.trim();
+              draft.color = color.text.trim().isEmpty
+                  ? null
+                  : color.text.trim();
+              draft.material = material.text.trim().isEmpty
+                  ? null
+                  : material.text.trim();
               draft.price = double.tryParse(price.text.trim()) ?? 0;
               draft.stockQty = int.tryParse(stock.text.trim()) ?? 0;
               draft.lowStockThreshold = threshold.text.trim().isEmpty

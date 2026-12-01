@@ -5,7 +5,7 @@ import '../../../data/repositories/settings_repository.dart';
 
 class SettingsProvider extends ChangeNotifier {
   SettingsProvider({SettingsRepository? repository})
-      : _repository = repository ?? SettingsRepository();
+    : _repository = repository ?? SettingsRepository();
 
   final SettingsRepository _repository;
 
@@ -40,8 +40,7 @@ class SettingsProvider extends ChangeNotifier {
     _isSaving = true;
     notifyListeners();
     try {
-      await _repository.saveSettings(settings);
-      _settings = settings;
+      _settings = await _repository.saveSettings(settings);
       _error = null;
       return null;
     } catch (e) {
@@ -54,8 +53,7 @@ class SettingsProvider extends ChangeNotifier {
 
   String _friendly(Object e) {
     final msg = e.toString();
-    if (msg.contains('Only admins') || msg.contains('permission denied') ||
-        msg.contains('row-level security')) {
+    if (msg.contains('Only admins') || msg.contains('permission denied')) {
       return 'Only admins can update store settings.';
     }
     if (msg.contains('Failed host lookup') || msg.contains('SocketException')) {

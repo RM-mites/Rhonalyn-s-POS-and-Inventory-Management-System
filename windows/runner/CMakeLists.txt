@@ -36,5 +36,13 @@ target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
+set(FSS_HEADER_SOURCE "${FLUTTER_MANAGED_DIR}/ephemeral/.plugin_symlinks/flutter_secure_storage_windows/windows/include/flutter_secure_storage_windows")
+set(FSS_HEADER_ROOT "$ENV{TEMP}/rhonalyns_fss_headers")
+if(EXISTS "${FSS_HEADER_SOURCE}")
+  file(MAKE_DIRECTORY "${FSS_HEADER_ROOT}")
+  file(COPY "${FSS_HEADER_SOURCE}" DESTINATION "${FSS_HEADER_ROOT}")
+  target_include_directories(${BINARY_NAME} PRIVATE "${FSS_HEADER_ROOT}")
+endif()
+
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)

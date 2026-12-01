@@ -5,7 +5,7 @@ import '../../../data/repositories/reports_repository.dart';
 
 class ReportsProvider extends ChangeNotifier {
   ReportsProvider({ReportsRepository? repository})
-      : _repository = repository ?? ReportsRepository();
+    : _repository = repository ?? ReportsRepository();
 
   final ReportsRepository _repository;
 
@@ -49,7 +49,7 @@ class ReportsProvider extends ChangeNotifier {
     if (msg.contains('Failed host lookup') || msg.contains('SocketException')) {
       return 'Network error. Check your connection.';
     }
-    if (msg.contains('permission denied') || msg.contains('row-level security')) {
+    if (msg.contains('permission denied') || msg.contains('Only admins')) {
       return 'You do not have permission to view reports.';
     }
     return 'Something went wrong. $msg';

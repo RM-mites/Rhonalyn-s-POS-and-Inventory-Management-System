@@ -5,7 +5,7 @@ import '../../../data/repositories/sales_repository.dart';
 
 class SalesProvider extends ChangeNotifier {
   SalesProvider({SalesRepository? repository})
-      : _repository = repository ?? SalesRepository();
+    : _repository = repository ?? SalesRepository();
 
   final SalesRepository _repository;
 

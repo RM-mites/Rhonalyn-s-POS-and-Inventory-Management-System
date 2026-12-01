@@ -2,10 +2,7 @@ import 'dart:math';
 
 import 'package:intl/intl.dart';
 
-final NumberFormat _peso = NumberFormat.currency(
-  symbol: '₱',
-  decimalDigits: 2,
-);
+final NumberFormat _peso = NumberFormat.currency(symbol: '₱', decimalDigits: 2);
 final NumberFormat _quantity = NumberFormat.decimalPattern();
 final DateFormat _dateTime = DateFormat('MMM d, yyyy • h:mm a');
 final DateFormat _date = DateFormat('MMM d, yyyy');
@@ -45,8 +42,9 @@ final Random _codeRandom = Random.secure();
 /// Generates an internal, human-readable code that satisfies the unique
 /// `sku` columns without exposing SKU terminology in the interface.
 String generateItemCode(String prefix) {
-  final stamp =
-      DateTime.now().microsecondsSinceEpoch.toRadixString(36).toUpperCase();
+  final stamp = DateTime.now().microsecondsSinceEpoch
+      .toRadixString(36)
+      .toUpperCase();
   final suffix = _codeRandom
       .nextInt(1 << 20)
       .toRadixString(36)

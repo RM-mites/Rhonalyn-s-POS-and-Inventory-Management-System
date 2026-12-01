@@ -13,7 +13,7 @@ class ProfileScreen extends StatelessWidget {
     final theme = Theme.of(context);
     if (profile == null) return const SizedBox.shrink();
 
-    final email = auth.session?.user.email?.trim() ?? '';
+    final email = profile.email?.trim() ?? '';
     final initial = profile.displayName.isEmpty
         ? '?'
         : profile.displayName[0].toUpperCase();
@@ -49,8 +49,9 @@ class ProfileScreen extends StatelessWidget {
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Chip(
@@ -71,8 +72,9 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Account details',
-                        style: theme.textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       _DetailRow(
@@ -155,8 +157,9 @@ class _DetailRow extends StatelessWidget {
                 value,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),

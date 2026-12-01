@@ -1,4 +1,4 @@
-﻿class CartItem {
+class CartItem {
   CartItem({
     required this.description,
     required this.quantity,
@@ -63,14 +63,15 @@ class MadeToOrderInfo {
   String? deliveryNotes;
   Map<String, dynamic> specs;
 
-  double get balanceDue => (targetPrice - depositAmount).clamp(0, double.infinity);
+  double get balanceDue =>
+      (targetPrice - depositAmount).clamp(0, double.infinity);
 
   Map<String, dynamic> toMap() => {
-        'target_price': targetPrice,
-        'deposit_amount': depositAmount,
-        'due_date': dueDate?.toIso8601String().substring(0, 10),
-        'delivery_address': deliveryAddress,
-        'delivery_notes': deliveryNotes,
-        'specs': specs.isEmpty ? null : specs,
-      };
+    'target_price': targetPrice,
+    'deposit_amount': depositAmount,
+    'due_date': dueDate?.toIso8601String().substring(0, 10),
+    'delivery_address': deliveryAddress,
+    'delivery_notes': deliveryNotes,
+    'specs': specs.isEmpty ? null : specs,
+  };
 }

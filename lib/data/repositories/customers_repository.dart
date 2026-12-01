@@ -1,20 +1,15 @@
-﻿import 'package:supabase_flutter/supabase_flutter.dart';
-
-import '../models/credit_payment.dart';
+﻿import '../api/api_client.dart';
 import '../models/customer.dart';
-import '../supabase/supabase_client.dart';
+import '../models/credit_payment.dart';
 
 class CustomersRepository {
-  CustomersRepository({SupabaseClient? client})
-      : _client = client ?? SupabaseManager.client;
+  CustomersRepository({ApiClient? api}) : _api = api ?? ApiClient.shared;
 
-  final SupabaseClient _client;
+  final ApiClient _api;
 
   Future<List<Customer>> fetchCustomers() async {
-    final data = await _client.from('customers').select().order('name');
-    return (data as List)
-        .map((e) => Customer.fromMap(Map<String, dynamic>.from(e as Map)))
-        .toList();
+    final rows = await _api.getList('/customers');
+    return rows.map(Customer.fromMap).toList();
   }
 
   Future<Customer> saveCustomer({
@@ -27,39 +22,26 @@ class CustomersRepository {
     String? notes,
     required bool isActive,
   }) async {
-    final payload = {
+    final body = <String, dynamic>{
       'name': name.trim(),
-      'phone': _nullIfBlank(phone),
-      'email': _nullIfBlank(email),
-      'address': _nullIfBlank(address),
+      'phone': phone,
+      'email': email,
+      'address': address,
       'credit_limit': creditLimit,
-      'notes': _nullIfBlank(notes),
+      'notes': notes,
       'is_active': isActive,
     };
-    final row = id == null
-        ? await _client.from('customers').insert(payload).select().single()
-        : await _client
-            .from('customers')
-            .update(payload)
-            .eq('id', id)
-            .select()
-            .single();
-    return Customer.fromMap(Map<String, dynamic>.from(row));
+    final json = id == null
+        ? await _api.postJson('/customers', body: body)
+        : await _api.putJson('/customers/$id', body: body);
+    return Customer.fromMap(json);
   }
 
-  Future<void> deleteCustomer(String id) async {
-    await _client.from('customers').delete().eq('id', id);
-  }
+  Future<void> deleteCustomer(String id) => _api.delete('/customers/$id');
 
   Future<List<CreditPayment>> fetchPayments(String customerId) async {
-    final data = await _client
-        .from('credit_payments')
-        .select()
-        .eq('customer_id', customerId)
-        .order('created_at', ascending: false);
-    return (data as List)
-        .map((e) => CreditPayment.fromMap(Map<String, dynamic>.from(e as Map)))
-        .toList();
+    final rows = await _api.getList('/customers/$customerId/payments');
+    return rows.map(CreditPayment.fromMap).toList();
   }
 
   Future<void> recordPayment({
@@ -68,16 +50,13 @@ class CustomersRepository {
     required String method,
     String? notes,
   }) async {
-    await _client.rpc('record_credit_payment', params: {
-      'p_customer_id': customerId,
-      'p_amount': amount,
-      'p_method': method,
-      'p_notes': _nullIfBlank(notes),
-    });
-  }
-
-  static String? _nullIfBlank(String? v) {
-    final t = v?.trim();
-    return (t == null || t.isEmpty) ? null : t;
+    await _api.postJson(
+      '/customers/$customerId/payments',
+      body: <String, dynamic>{
+        'amount': amount,
+        'method': method,
+        'notes': notes,
+      },
+    );
   }
 }

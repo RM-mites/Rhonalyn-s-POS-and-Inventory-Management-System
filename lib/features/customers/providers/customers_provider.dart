@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../data/models/credit_payment.dart';
 import '../../../data/models/customer.dart';
@@ -6,7 +6,7 @@ import '../../../data/repositories/customers_repository.dart';
 
 class CustomersProvider extends ChangeNotifier {
   CustomersProvider({CustomersRepository? repository})
-      : _repository = repository ?? CustomersRepository();
+    : _repository = repository ?? CustomersRepository();
 
   final CustomersRepository _repository;
 

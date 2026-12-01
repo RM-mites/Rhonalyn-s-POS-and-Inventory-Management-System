@@ -1,9 +1,5 @@
 class Category {
-  const Category({
-    required this.id,
-    required this.name,
-    this.description,
-  });
+  const Category({required this.id, required this.name, this.description});
 
   final String id;
   final String name;
@@ -18,9 +14,9 @@ class Category {
   }
 
   Map<String, dynamic> toInsertMap() => {
-        'name': name,
-        'description': description,
-      };
+    'name': name,
+    'description': description,
+  };
 
   Map<String, dynamic> toUpdateMap() => toInsertMap();
 }

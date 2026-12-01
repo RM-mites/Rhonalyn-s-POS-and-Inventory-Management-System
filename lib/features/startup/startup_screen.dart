@@ -20,7 +20,10 @@ class StartupScreen extends StatelessWidget {
               children: [
                 const _Header(),
                 const SizedBox(height: 28),
-                if (error != null) _buildSetup(context) else _buildReady(context),
+                if (error != null)
+                  _buildSetup(context)
+                else
+                  _buildReady(context),
               ],
             ),
           ),
@@ -42,7 +45,10 @@ class StartupScreen extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.error_outline, color: theme.colorScheme.onErrorContainer),
+                Icon(
+                  Icons.error_outline,
+                  color: theme.colorScheme.onErrorContainer,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: SelectableText(
@@ -68,28 +74,31 @@ class StartupScreen extends StatelessWidget {
         const SizedBox(height: 16),
         const _Step(
           number: 1,
-          title: 'Create a Supabase project',
-          body: 'Use a region close to you (Singapore works well for the '
-              'Philippines).',
+          title: 'Prepare PostgreSQL',
+          body:
+              'Create a PostgreSQL database with TLS enabled and run '
+              'database/001_schema.sql, then database/002_seed.sql.',
         ),
         const _Step(
           number: 2,
-          title: 'Run the database migrations',
-          body: 'In the Supabase SQL Editor, run the files in '
-              'supabase/migrations in order: 0001_schema.sql, '
-              '0002_functions.sql, 0003_rls.sql, then 0004_seed.sql.',
+          title: 'Bootstrap the first administrator',
+          body:
+              'Set the server environment variables, then run '
+              'dart run bin/bootstrap_admin.dart in the server folder.',
         ),
         const _Step(
           number: 3,
-          title: 'Create your first admin account',
-          body: 'Enable Email auth, sign up once, then set that profile row\'s '
-              'role to "admin" in the profiles table.',
+          title: 'Start the API',
+          body:
+              'Run dart run bin/server.dart in the server folder. Use HTTPS '
+              'in production and keep database credentials on the server only.',
         ),
         const _Step(
           number: 4,
-          title: 'Add your credentials',
-          body: 'Copy .env.example to .env and fill in SUPABASE_URL and '
-              'SUPABASE_ANON_KEY from Project Settings > API.',
+          title: 'Point the app at the API',
+          body:
+              'Copy .env.example to .env and set API_BASE_URL to the API '
+              'origin, for example https://api.example.com.',
         ),
         const _Step(
           number: 5,
@@ -98,7 +107,7 @@ class StartupScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'The full walkthrough lives in supabase/README.md.',
+          'Setup commands and environment variables are documented in README.md.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -109,7 +118,7 @@ class StartupScreen extends StatelessWidget {
 
   Widget _buildReady(BuildContext context) {
     final theme = Theme.of(context);
-    final host = _safeProjectHost();
+    final host = _safeApiHost();
     return Card(
       elevation: 0,
       color: theme.colorScheme.surface,
@@ -122,12 +131,12 @@ class StartupScreen extends StatelessWidget {
               children: [
                 Icon(Icons.check_circle, color: theme.colorScheme.primary),
                 const SizedBox(width: 12),
-                Text('Supabase connected', style: theme.textTheme.titleLarge),
+                Text('API connected', style: theme.textTheme.titleLarge),
               ],
             ),
             const SizedBox(height: 12),
             Text(
-              'Project: $host',
+              'API: $host',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -146,11 +155,11 @@ class StartupScreen extends StatelessWidget {
     );
   }
 
-  String _safeProjectHost() {
+  String _safeApiHost() {
     try {
-      return Env.projectHost;
+      return Env.apiHost;
     } catch (_) {
-      return 'configured project';
+      return 'configured API';
     }
   }
 }

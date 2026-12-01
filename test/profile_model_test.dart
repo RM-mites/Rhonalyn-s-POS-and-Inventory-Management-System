@@ -24,8 +24,10 @@ void main() {
         'full_name': ' Maria Santos ',
         'role': 'cashier',
         'is_active': true,
+        'email': 'maria@example.com',
       });
       expect(profile.id, 'u1');
+      expect(profile.email, 'maria@example.com');
       expect(profile.displayName, 'Maria Santos');
       expect(profile.role, UserRole.cashier);
       expect(profile.isActive, isTrue);

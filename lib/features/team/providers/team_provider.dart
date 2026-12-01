@@ -6,7 +6,7 @@ import '../../../data/repositories/team_repository.dart';
 
 class TeamProvider extends ChangeNotifier {
   TeamProvider({TeamRepository? repository})
-      : _repository = repository ?? TeamRepository();
+    : _repository = repository ?? TeamRepository();
 
   final TeamRepository _repository;
 
@@ -20,9 +20,8 @@ class TeamProvider extends ChangeNotifier {
   List<Profile> get members => _members;
   bool isSaving(String id) => _savingIds.contains(id);
 
-  int get activeAdminCount => _members
-      .where((m) => m.isActive && m.role == UserRole.admin)
-      .length;
+  int get activeAdminCount =>
+      _members.where((m) => m.isActive && m.role == UserRole.admin).length;
 
   Future<void> loadMembers({bool silent = false}) async {
     if (!silent) {
@@ -68,8 +67,7 @@ class TeamProvider extends ChangeNotifier {
 
   String _friendly(Object e) {
     final msg = e.toString();
-    if (msg.contains('Only admins') || msg.contains('permission denied') ||
-        msg.contains('row-level security')) {
+    if (msg.contains('Only admins') || msg.contains('permission denied')) {
       return 'Only admins can manage team members.';
     }
     if (msg.contains('Failed host lookup') || msg.contains('SocketException')) {

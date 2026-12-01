@@ -43,8 +43,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     Text(
                       'Store Settings',
-                      style: theme.textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     Text(
                       'Store details used on receipts and store-wide defaults.',
@@ -67,16 +68,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: provider.isLoading && settings == null
               ? const Center(child: CircularProgressIndicator())
               : provider.error != null && settings == null
-                  ? _ErrorView(
-                      message: provider.error!,
-                      onRetry: () => provider.load(),
-                    )
-                  : settings == null
-                      ? const Center(child: Text('No settings available.'))
-                      : SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                          child: _SettingsForm(initial: settings),
-                        ),
+              ? _ErrorView(
+                  message: provider.error!,
+                  onRetry: () => provider.load(),
+                )
+              : settings == null
+              ? const Center(child: Text('No settings available.'))
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  child: _SettingsForm(initial: settings),
+                ),
         ),
       ],
     );
@@ -267,9 +268,8 @@ class _SettingsFormState extends State<_SettingsForm> {
     );
     final err = await context.read<SettingsProvider>().save(updated);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(err ?? 'Store settings saved.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(err ?? 'Store settings saved.')));
   }
 }
 
@@ -296,8 +296,9 @@ class _SectionCard extends StatelessWidget {
           children: [
             Text(
               title,
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 2),
             Text(
@@ -339,7 +340,9 @@ class _ReceiptPreview extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+          color: theme.colorScheme.surfaceContainerHighest.withValues(
+            alpha: 0.35,
+          ),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: theme.dividerColor),
         ),
@@ -352,8 +355,9 @@ class _ReceiptPreview extends StatelessWidget {
                   Text(
                     name,
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   if (contact.trim().isNotEmpty)
                     Text(contact.trim(), style: theme.textTheme.bodySmall),

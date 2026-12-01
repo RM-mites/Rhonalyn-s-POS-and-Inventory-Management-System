@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../data/models/cart_item.dart';
 import '../../../data/models/customer.dart';
@@ -9,7 +9,7 @@ import '../../../data/repositories/sales_repository.dart';
 
 class CartProvider extends ChangeNotifier {
   CartProvider({SalesRepository? repository})
-      : _repository = repository ?? SalesRepository();
+    : _repository = repository ?? SalesRepository();
 
   final SalesRepository _repository;
 
@@ -43,10 +43,9 @@ class CartProvider extends ChangeNotifier {
     if (variant.trackStock && variant.stockQty <= 0) {
       return 'This variant is out of stock.';
     }
-    final idx = _items.indexWhere((i) =>
-        i.variantId == variant.id &&
-        !i.isCustom &&
-        i.madeToOrder == null);
+    final idx = _items.indexWhere(
+      (i) => i.variantId == variant.id && !i.isCustom && i.madeToOrder == null,
+    );
     if (idx >= 0) {
       final item = _items[idx];
       if (variant.trackStock && item.quantity >= variant.stockQty) {
@@ -54,15 +53,17 @@ class CartProvider extends ChangeNotifier {
       }
       item.quantity += 1;
     } else {
-      _items.add(CartItem(
-        productId: product.id,
-        variantId: variant.id,
-        description: '${product.name} — ${variant.label}',
-        quantity: 1,
-        unitPrice: variant.price,
-        trackStock: variant.trackStock,
-        maxQty: variant.trackStock ? variant.stockQty : null,
-      ));
+      _items.add(
+        CartItem(
+          productId: product.id,
+          variantId: variant.id,
+          description: '${product.name} — ${variant.label}',
+          quantity: 1,
+          unitPrice: variant.price,
+          trackStock: variant.trackStock,
+          maxQty: variant.trackStock ? variant.stockQty : null,
+        ),
+      );
     }
     notifyListeners();
     return null;
@@ -169,8 +170,8 @@ class CartProvider extends ChangeNotifier {
   }
 
   String? _extract(String msg) {
-    // PostgrestException often formats as "... message: XYZ, ..."
     final m = RegExp(r'message:\s*([^,}]+)').firstMatch(msg);
+
     return m?.group(1)?.trim();
   }
 }

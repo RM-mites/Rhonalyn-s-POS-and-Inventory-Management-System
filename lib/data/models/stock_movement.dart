@@ -46,7 +46,8 @@ class StockMovement {
       referenceId: map['reference_id'] as String?,
       notes: map['notes'] as String?,
       createdBy: map['created_by'] as String?,
-      createdAt: DateTime.tryParse(map['created_at']?.toString() ?? '') ??
+      createdAt:
+          DateTime.tryParse(map['created_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       variantLabel: label,
       variantSku: sku,

@@ -27,13 +27,15 @@ class StoreSettings {
       receiptFooter: _text(map['receipt_footer']),
       defaultLowStockThreshold:
           _int(map['default_low_stock_threshold']) ??
-              defaults.defaultLowStockThreshold,
+          defaults.defaultLowStockThreshold,
     );
   }
 
   Map<String, dynamic> toUpdateMap() {
     return {
-      'store_name': storeName.trim().isEmpty ? defaults.storeName : storeName.trim(),
+      'store_name': storeName.trim().isEmpty
+          ? defaults.storeName
+          : storeName.trim(),
       'address': _text(address),
       'contact': _text(contact),
       'receipt_footer': _text(receiptFooter),

@@ -42,8 +42,7 @@ void main() {
 
     test('made-to-order balance never goes negative', () {
       final zero = MadeToOrderInfo(targetPrice: 1000, depositAmount: 1500);
-      final partlyPaid =
-          MadeToOrderInfo(targetPrice: 1000, depositAmount: 400);
+      final partlyPaid = MadeToOrderInfo(targetPrice: 1000, depositAmount: 400);
       expect(zero.balanceDue, 0);
       expect(partlyPaid.balanceDue, 600);
     });

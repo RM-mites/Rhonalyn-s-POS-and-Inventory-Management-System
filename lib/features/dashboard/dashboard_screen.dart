@@ -18,8 +18,8 @@ class DashboardScreen extends StatelessWidget {
     final greeting = hour < 12
         ? 'Good morning'
         : hour < 18
-            ? 'Good afternoon'
-            : 'Good evening';
+        ? 'Good afternoon'
+        : 'Good evening';
 
     return ListView(
       padding: const EdgeInsets.all(24),
@@ -82,30 +82,57 @@ class DashboardScreen extends StatelessWidget {
     switch (role) {
       case UserRole.admin:
         return const [
-          _DashTile(Icons.point_of_sale, 'Sales',
-              'Process furniture sales and custom orders.'),
-          _DashTile(Icons.inventory_2_outlined, 'Inventory',
-              'Track stock levels and adjustments.'),
-          _DashTile(Icons.people_outline, 'Customers',
-              'Manage customers and store credit.'),
-          _DashTile(Icons.bar_chart_outlined, 'Reports',
-              'Review sales and performance analytics.'),
+          _DashTile(
+            Icons.point_of_sale,
+            'Sales',
+            'Process furniture sales and custom orders.',
+          ),
+          _DashTile(
+            Icons.inventory_2_outlined,
+            'Inventory',
+            'Track stock levels and adjustments.',
+          ),
+          _DashTile(
+            Icons.people_outline,
+            'Customers',
+            'Manage customers and store credit.',
+          ),
+          _DashTile(
+            Icons.bar_chart_outlined,
+            'Reports',
+            'Review sales and performance analytics.',
+          ),
         ];
       case UserRole.cashier:
         return const [
-          _DashTile(Icons.point_of_sale, 'Sales',
-              'Process sales and issue on-screen receipts.'),
-          _DashTile(Icons.receipt_long_outlined, 'Sales History',
-              'Review today’s and past transactions.'),
-          _DashTile(Icons.people_outline, 'Customers',
-              'Look up customers and record credit payments.'),
+          _DashTile(
+            Icons.point_of_sale,
+            'Sales',
+            'Process sales and issue on-screen receipts.',
+          ),
+          _DashTile(
+            Icons.receipt_long_outlined,
+            'Sales History',
+            'Review today’s and past transactions.',
+          ),
+          _DashTile(
+            Icons.people_outline,
+            'Customers',
+            'Look up customers and record credit payments.',
+          ),
         ];
       case UserRole.inventoryManager:
         return const [
-          _DashTile(Icons.chair_outlined, 'Products',
-              'Maintain the furniture catalog and variants.'),
-          _DashTile(Icons.inventory_2_outlined, 'Inventory',
-              'Adjust stock and review movement history.'),
+          _DashTile(
+            Icons.chair_outlined,
+            'Products',
+            'Maintain the furniture catalog and variants.',
+          ),
+          _DashTile(
+            Icons.inventory_2_outlined,
+            'Inventory',
+            'Adjust stock and review movement history.',
+          ),
         ];
     }
   }

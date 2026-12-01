@@ -46,8 +46,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     'Reports & Analytics',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   if (data != null)
                     Text(
@@ -70,8 +71,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ButtonSegment(value: 90, label: Text('90 days')),
                     ],
                     selected: {provider.rangeDays},
-                    onSelectionChanged: (selection) =>
-                        context.read<ReportsProvider>().setRange(selection.first),
+                    onSelectionChanged: (selection) => context
+                        .read<ReportsProvider>()
+                        .setRange(selection.first),
                   ),
                   const SizedBox(width: 8),
                   IconButton(
@@ -108,13 +110,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
           child: provider.isLoading && data == null
               ? const Center(child: CircularProgressIndicator())
               : provider.error != null && data == null
-                  ? _ErrorView(
-                      message: provider.error!,
-                      onRetry: () => provider.load(),
-                    )
-                  : data == null
-                      ? const Center(child: Text('No report data available.'))
-                      : _ReportsBody(data: data, refreshing: provider.isLoading),
+              ? _ErrorView(
+                  message: provider.error!,
+                  onRetry: () => provider.load(),
+                )
+              : data == null
+              ? const Center(child: Text('No report data available.'))
+              : _ReportsBody(data: data, refreshing: provider.isLoading),
         ),
       ],
     );
@@ -297,8 +299,9 @@ class _KpiCard extends StatelessWidget {
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
@@ -342,8 +345,9 @@ class _SectionCard extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 2),
             Text(
@@ -421,10 +425,12 @@ class _SalesTrendChart extends StatelessWidget {
         ),
         borderData: FlBorderData(show: false),
         titlesData: FlTitlesData(
-          topTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
@@ -525,7 +531,9 @@ class _PaymentCard extends StatelessWidget {
       child: data.payments.isEmpty
           ? const SizedBox(
               height: 260,
-              child: _EmptyChart(message: 'No payments recorded in this range.'),
+              child: _EmptyChart(
+                message: 'No payments recorded in this range.',
+              ),
             )
           : SizedBox(
               height: 260,
@@ -621,8 +629,9 @@ class _PaymentCard extends StatelessWidget {
                     textAlign: TextAlign.end,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -662,8 +671,7 @@ class _TopProductsCard extends StatelessWidget {
                       children: [
                         CircleAvatar(
                           radius: 14,
-                          backgroundColor:
-                              theme.colorScheme.secondaryContainer,
+                          backgroundColor: theme.colorScheme.secondaryContainer,
                           child: Text(
                             '${i + 1}',
                             style: theme.textTheme.labelSmall?.copyWith(
@@ -709,10 +717,10 @@ class _TopProductsCard extends StatelessWidget {
                                   value: topRevenue <= 0
                                       ? 0
                                       : data.topProducts[i].revenue /
-                                          topRevenue,
+                                            topRevenue,
                                   minHeight: 6,
-                                  backgroundColor: theme
-                                      .colorScheme.surfaceContainerHighest,
+                                  backgroundColor:
+                                      theme.colorScheme.surfaceContainerHighest,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -753,8 +761,10 @@ class _LowStockCard extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.inventory_2_outlined,
-                        color: theme.colorScheme.primary),
+                    Icon(
+                      Icons.inventory_2_outlined,
+                      color: theme.colorScheme.primary,
+                    ),
                     const SizedBox(height: 6),
                     const Text('All tracked stock is above threshold.'),
                   ],
@@ -781,8 +791,11 @@ class _LowStockCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    subtitle: Text('Threshold ${item.threshold}',
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(
+                      'Threshold ${item.threshold}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     trailing: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 96),
                       child: Text(
@@ -828,8 +841,11 @@ class _EmptyChart extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.insights_outlined,
-              size: 36, color: theme.colorScheme.onSurfaceVariant),
+          Icon(
+            Icons.insights_outlined,
+            size: 36,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
           const SizedBox(height: 8),
           Text(
             message,

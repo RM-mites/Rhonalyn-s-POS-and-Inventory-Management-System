@@ -49,9 +49,7 @@ class _InventoryScreenState extends State<InventoryScreen>
               Expanded(
                 child: Text(
                   'Inventory',
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
+                  style: Theme.of(context).textTheme.headlineSmall
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
@@ -61,8 +59,9 @@ class _InventoryScreenState extends State<InventoryScreen>
                   child: Chip(
                     avatar: const Icon(Icons.warning_amber_rounded, size: 18),
                     label: Text('${inv.lowStockCount} low stock'),
-                    backgroundColor:
-                        Theme.of(context).colorScheme.errorContainer,
+                    backgroundColor: Theme.of(context)
+                        .colorScheme
+                        .errorContainer,
                   ),
                 ),
               IconButton(
@@ -153,7 +152,8 @@ class _StockTabState extends State<_StockTab> {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   itemCount: filtered.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (context, i) => _InventoryTile(item: filtered[i]),
+                  itemBuilder: (context, i) =>
+                      _InventoryTile(item: filtered[i]),
                 ),
         ),
       ],
@@ -183,8 +183,10 @@ class _InventoryTile extends StatelessWidget {
                 : theme.colorScheme.onSecondaryContainer,
           ),
         ),
-        title: Text('${item.productName} — ${item.variantLabel}',
-            style: const TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(
+          '${item.productName} — ${item.variantLabel}',
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
         subtitle: Text(
           '${item.trackStock ? 'Threshold: ${item.threshold}' : 'Stock not tracked'}'
           '${item.isActive ? '' : ' • Inactive'}',
@@ -244,7 +246,8 @@ class _MovementsTab extends StatelessWidget {
           .where((i) => i.variantId == inv.movementVariantFilter)
           .toList();
       if (match.isNotEmpty) {
-        filterLabel = '${match.first.productName} — ${match.first.variantLabel}';
+        filterLabel =
+            '${match.first.productName} — ${match.first.variantLabel}';
       }
     }
 
@@ -288,8 +291,7 @@ class _MovementTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final positive = movement.quantityChange > 0;
-    final qtyText =
-        '${positive ? '+' : ''}${movement.quantityChange}';
+    final qtyText = '${positive ? '+' : ''}${movement.quantityChange}';
     final title = movement.productName != null
         ? '${movement.productName} — ${movement.variantLabel ?? ''}'
         : (movement.variantLabel ?? movement.variantId);
@@ -408,7 +410,9 @@ Future<void> _openAdjustDialog(BuildContext context, InventoryItem item) async {
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   validator: (v) {
                     final n = int.tryParse(v?.trim() ?? '');
-                    if (n == null || n <= 0) return 'Enter a quantity greater than 0';
+                    if (n == null || n <= 0) {
+                      return 'Enter a quantity greater than 0';
+                    }
                     if (mode == 'deduct' && n > item.stockQty) {
                       return 'Cannot deduct more than current stock (${item.stockQty})';
                     }
@@ -440,16 +444,18 @@ Future<void> _openAdjustDialog(BuildContext context, InventoryItem item) async {
                     if (!formKey.currentState!.validate()) return;
                     final qty = int.parse(qtyCtrl.text.trim());
                     final delta = mode == 'restock' ? qty : -qty;
-                    final movementType = mode == 'restock' ? 'restock' : 'adjustment';
+                    final movementType = mode == 'restock'
+                        ? 'restock'
+                        : 'adjustment';
                     setD(() => saving = true);
                     final err = await ctx.read<InventoryProvider>().adjustStock(
-                          variantId: item.variantId,
-                          quantityChange: delta,
-                          notes: notesCtrl.text.trim().isEmpty
-                              ? null
-                              : notesCtrl.text.trim(),
-                          movementType: movementType,
-                        );
+                      variantId: item.variantId,
+                      quantityChange: delta,
+                      notes: notesCtrl.text.trim().isEmpty
+                          ? null
+                          : notesCtrl.text.trim(),
+                      movementType: movementType,
+                    );
                     if (!ctx.mounted) return;
                     setD(() => saving = false);
                     if (err != null) {
@@ -461,7 +467,10 @@ Future<void> _openAdjustDialog(BuildContext context, InventoryItem item) async {
                   },
             child: saving
                 ? const SizedBox(
-                    width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Text('Save adjustment'),
           ),
         ],

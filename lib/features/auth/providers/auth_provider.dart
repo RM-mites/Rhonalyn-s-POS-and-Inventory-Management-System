@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/models/profile.dart';
 import '../../../data/repositories/auth_repository.dart';
@@ -10,12 +9,12 @@ enum AuthStatus { loading, signedOut, signedIn, error }
 
 class AuthProvider extends ChangeNotifier {
   AuthProvider({AuthRepository? repository})
-      : _repository = repository ?? AuthRepository() {
+    : _repository = repository ?? AuthRepository() {
     _init();
   }
 
   final AuthRepository _repository;
-  StreamSubscription<AuthState>? _authSub;
+  StreamSubscription<AuthEvent>? _authSub;
 
   AuthStatus _status = AuthStatus.loading;
   Profile? _profile;
@@ -27,53 +26,35 @@ class AuthProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get isWorking => _isWorking;
   bool get isSignedIn => _status == AuthStatus.signedIn && _profile != null;
-  Session? get session => _repository.currentSession;
 
   Future<void> _init() async {
-    try {
-      await _loadProfileForCurrentSession();
-    } catch (e) {
-      _setError(_friendlyMessage(e));
-    }
-    _authSub = _repository.authStateChanges.listen((event) async {
-      final type = event.event;
-      if (type == AuthChangeEvent.signedOut) {
+    _authSub = _repository.authStateChanges.listen((event) {
+      if (event == AuthEvent.signedOut) {
         _profile = null;
         _errorMessage = null;
         _status = AuthStatus.signedOut;
         notifyListeners();
-        return;
-      }
-      if (type == AuthChangeEvent.signedIn ||
-          type == AuthChangeEvent.tokenRefreshed ||
-          type == AuthChangeEvent.initialSession ||
-          type == AuthChangeEvent.userUpdated) {
-        try {
-          await _loadProfileForCurrentSession();
-        } catch (e) {
-          _setError(_friendlyMessage(e));
-        }
       }
     });
+    await _restore();
   }
 
-  Future<void> _loadProfileForCurrentSession() async {
-    final user = _repository.currentUser;
-    if (user == null) {
-      _profile = null;
-      _status = AuthStatus.signedOut;
-      notifyListeners();
-      return;
-    }
+  Future<void> _restore() async {
     _status = AuthStatus.loading;
     notifyListeners();
-    final profile = await _repository.fetchProfile(user.id);
+    try {
+      final profile = await _repository.restoreSession();
+      await _applyProfile(profile);
+    } on Object catch (error) {
+      _setError(_friendlyMessage(error));
+    }
+  }
+
+  Future<void> _applyProfile(Profile? profile) async {
     if (profile == null) {
-      await _repository.signOut();
       _profile = null;
-      _status = AuthStatus.error;
-      _errorMessage =
-          'No profile was found for this account. Contact an administrator.';
+      _errorMessage = null;
+      _status = AuthStatus.signedOut;
       notifyListeners();
       return;
     }
@@ -99,22 +80,16 @@ class AuthProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
-      await _repository.signIn(email.trim(), password);
-      await _loadProfileForCurrentSession();
+      final profile = await _repository.signIn(email.trim(), password);
+      await _applyProfile(profile);
       if (_status == AuthStatus.error) return _errorMessage;
       return null;
-    } on AuthException catch (e) {
-      final msg = _friendlyAuthMessage(e);
-      _errorMessage = msg;
-      _status = _repository.currentUser == null
-          ? AuthStatus.signedOut
-          : AuthStatus.error;
+    } on Object catch (error) {
+      final message = _friendlyMessage(error);
+      _errorMessage = message;
+      _status = AuthStatus.signedOut;
       notifyListeners();
-      return msg;
-    } catch (e) {
-      final msg = _friendlyMessage(e);
-      _setError(msg);
-      return msg;
+      return message;
     } finally {
       _isWorking = false;
       notifyListeners();
@@ -123,9 +98,9 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> refreshProfile() async {
     try {
-      await _loadProfileForCurrentSession();
-    } catch (e) {
-      _setError(_friendlyMessage(e));
+      await _applyProfile(await _repository.fetchProfile());
+    } on Object catch (error) {
+      _setError(_friendlyMessage(error));
     }
   }
 
@@ -145,7 +120,7 @@ class AuthProvider extends ChangeNotifier {
 
   void clearError() {
     _errorMessage = null;
-    if (_status == AuthStatus.error && _repository.currentUser == null) {
+    if (_status == AuthStatus.error && _profile == null) {
       _status = AuthStatus.signedOut;
     }
     notifyListeners();
@@ -157,23 +132,19 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  String _friendlyAuthMessage(AuthException e) {
-    final msg = e.message.toLowerCase();
-    if (msg.contains('invalid login credentials')) {
+  String _friendlyMessage(Object error) {
+    final text = error.toString();
+    final lower = text.toLowerCase();
+    if (lower.contains('invalid email or password')) {
       return 'Incorrect email or password.';
     }
-    if (msg.contains('email not confirmed')) {
-      return 'Please confirm your email address before signing in.';
+    if (lower.contains('session expired')) {
+      return 'Your session expired. Please sign in again.';
     }
-    return e.message;
-  }
-
-  String _friendlyMessage(Object e) {
-    final text = e.toString();
-    if (text.contains('Failed host lookup') ||
-        text.contains('SocketException') ||
-        text.contains('ClientException')) {
-      return 'Could not reach Supabase. Check your internet connection and .env settings.';
+    if (lower.contains('failed host lookup') ||
+        lower.contains('socketexception') ||
+        lower.contains('clientexception')) {
+      return 'Could not reach the API. Check your internet connection and .env settings.';
     }
     return 'Something went wrong. $text';
   }

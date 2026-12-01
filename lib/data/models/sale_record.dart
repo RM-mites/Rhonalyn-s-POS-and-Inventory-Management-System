@@ -1,4 +1,4 @@
-﻿class SaleRecord {
+class SaleRecord {
   const SaleRecord({
     required this.id,
     required this.receiptNo,
@@ -41,7 +41,9 @@
 
   factory SaleRecord.fromMap(Map<String, dynamic> map) {
     String? relName(dynamic rel) {
-      if (rel is Map) return rel['name'] as String? ?? rel['full_name'] as String?;
+      if (rel is Map) {
+        return rel['name'] as String? ?? rel['full_name'] as String?;
+      }
       return null;
     }
 
@@ -65,7 +67,8 @@
       createdAt: map['created_at'] != null
           ? DateTime.tryParse(map['created_at'].toString())
           : null,
-      customerName: (map['customer_name'] as String?) ?? relName(map['customers']),
+      customerName:
+          (map['customer_name'] as String?) ?? relName(map['customers']),
       cashierName: (map['cashier_name'] as String?) ?? relName(map['cashier']),
     );
   }

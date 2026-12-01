@@ -1,4 +1,4 @@
-﻿class CreditPayment {
+class CreditPayment {
   const CreditPayment({
     required this.id,
     required this.customerId,
@@ -28,7 +28,8 @@
       method: (map['method'] as String?) ?? 'cash',
       receivedBy: map['received_by'] as String?,
       notes: map['notes'] as String?,
-      createdAt: DateTime.tryParse(map['created_at']?.toString() ?? '') ??
+      createdAt:
+          DateTime.tryParse(map['created_at']?.toString() ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
     );
   }

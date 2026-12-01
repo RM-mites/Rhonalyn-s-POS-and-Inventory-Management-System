@@ -1,36 +1,135 @@
 import 'dart:async';
 
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../models/profile.dart';
-import '../supabase/supabase_client.dart';
+import '../../data/models/profile.dart';
+import '../api/api_client.dart';
+import '../api/auth_tokens.dart';
+
+enum AuthEvent { signedIn, signedOut }
 
 class AuthRepository {
-  AuthRepository({SupabaseClient? client})
-      : _client = client ?? SupabaseManager.client;
+  AuthRepository({ApiClient? api, FlutterSecureStorage? storage})
+    : _api = api ?? ApiClient.shared,
+      _storage = storage ?? const FlutterSecureStorage() {
+    _api.refreshTokens = _refreshTokens;
+    _api.onUnauthorized = _handleUnauthorized;
+  }
 
-  final SupabaseClient _client;
+  static const String _refreshTokenKey = 'refresh_token';
 
-  Session? get currentSession => _client.auth.currentSession;
-  User? get currentUser => _client.auth.currentUser;
+  final ApiClient _api;
+  final FlutterSecureStorage _storage;
+  final StreamController<AuthEvent> _events =
+      StreamController<AuthEvent>.broadcast();
 
-  Stream<AuthState> get authStateChanges => _client.auth.onAuthStateChange;
+  Profile? _profile;
+  String? _refreshToken;
 
-  Future<void> signIn(String email, String password) async {
-    await _client.auth.signInWithPassword(email: email, password: password);
+  Stream<AuthEvent> get authStateChanges => _events.stream;
+  Profile? get currentProfile => _profile;
+  String? get currentUserId => _profile?.id;
+
+  Future<Profile?> restoreSession() async {
+    final stored = await _readRefreshToken();
+    if (stored == null || stored.isEmpty) {
+      await _clearLocal();
+      _events.add(AuthEvent.signedOut);
+      return null;
+    }
+
+    try {
+      final json = await _api.postJson(
+        '/auth/refresh',
+        body: <String, dynamic>{'refreshToken': stored},
+        authenticated: false,
+      );
+      await _applyAuth(json);
+      return _profile;
+    } on Object {
+      await _clearLocal();
+      _events.add(AuthEvent.signedOut);
+      return null;
+    }
+  }
+
+  Future<Profile> signIn(String email, String password) async {
+    final json = await _api.postJson(
+      '/auth/login',
+      body: <String, dynamic>{'email': email, 'password': password},
+      authenticated: false,
+    );
+    await _applyAuth(json);
+    return _profile!;
   }
 
   Future<void> signOut() async {
-    await _client.auth.signOut();
+    final token = _refreshToken ?? await _readRefreshToken();
+    try {
+      if (token != null && token.isNotEmpty) {
+        await _api.postJson(
+          '/auth/logout',
+          body: <String, dynamic>{'refreshToken': token},
+          authenticated: false,
+        );
+      }
+    } finally {
+      await _clearLocal();
+      _events.add(AuthEvent.signedOut);
+    }
   }
 
-  Future<Profile?> fetchProfile(String userId) async {
-    final data = await _client
-        .from('profiles')
-        .select('id, full_name, role, is_active')
-        .eq('id', userId)
-        .maybeSingle();
-    if (data == null) return null;
-    return Profile.fromMap(Map<String, dynamic>.from(data));
+  Future<Profile?> fetchProfile() async {
+    final json = await _api.getJson('/auth/me');
+    final map = json['profile'] is Map
+        ? Map<String, dynamic>.from(json['profile'] as Map)
+        : json;
+    _profile = Profile.fromMap(map);
+    return _profile;
+  }
+
+  Future<void> dispose() async {
+    await _events.close();
+  }
+
+  Future<AuthTokens?> _refreshTokens() async {
+    final token = _refreshToken ?? await _readRefreshToken();
+    if (token == null || token.isEmpty) return null;
+    final json = await _api.postJson(
+      '/auth/refresh',
+      body: <String, dynamic>{'refreshToken': token},
+      authenticated: false,
+    );
+    await _applyAuth(json, emit: false);
+    return AuthTokens.fromJson(Map<String, dynamic>.from(json));
+  }
+
+  Future<void> _handleUnauthorized() async {
+    await _clearLocal();
+    _events.add(AuthEvent.signedOut);
+  }
+
+  Future<void> _applyAuth(Map<String, dynamic> json, {bool emit = true}) async {
+    final tokens = AuthTokens.fromJson(Map<String, dynamic>.from(json));
+    await _storage.write(key: _refreshTokenKey, value: tokens.refreshToken);
+    _refreshToken = tokens.refreshToken;
+    _api.accessToken = tokens.accessToken;
+    final profileMap = json['profile'];
+    if (profileMap is Map) {
+      _profile = Profile.fromMap(Map<String, dynamic>.from(profileMap));
+    }
+    if (emit) _events.add(AuthEvent.signedIn);
+  }
+
+  Future<String?> _readRefreshToken() async {
+    _refreshToken ??= await _storage.read(key: _refreshTokenKey);
+    return _refreshToken;
+  }
+
+  Future<void> _clearLocal() async {
+    _profile = null;
+    _refreshToken = null;
+    _api.accessToken = null;
+    await _storage.delete(key: _refreshTokenKey);
   }
 }

@@ -1,4 +1,4 @@
-# Local environment (Supabase URL + anon key)
+# Local environment
 .env
 
 # Miscellaneous

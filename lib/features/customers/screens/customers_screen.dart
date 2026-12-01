@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -61,9 +61,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
               Expanded(
                 child: Text(
                   'Customers & Credit',
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
+                  style: Theme.of(context).textTheme.headlineSmall
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
@@ -236,8 +234,10 @@ class _CustomerDetail extends StatelessWidget {
     final available = customer.creditLimit <= 0
         ? '—'
         : formatPeso(
-            (customer.creditLimit - customer.balance)
-                .clamp(0, customer.creditLimit),
+            (customer.creditLimit - customer.balance).clamp(
+              0,
+              customer.creditLimit,
+            ),
           );
 
     return Card(
@@ -256,8 +256,9 @@ class _CustomerDetail extends StatelessWidget {
                     children: [
                       Text(
                         customer.name,
-                        style: theme.textTheme.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -273,7 +274,10 @@ class _CustomerDetail extends StatelessWidget {
                       ),
                       if ((customer.address ?? '').isNotEmpty) ...[
                         const SizedBox(height: 4),
-                        Text(customer.address!, style: theme.textTheme.bodySmall),
+                        Text(
+                          customer.address!,
+                          style: theme.textTheme.bodySmall,
+                        ),
                       ],
                     ],
                   ),
@@ -301,15 +305,25 @@ class _CustomerDetail extends StatelessWidget {
               spacing: 12,
               runSpacing: 12,
               children: [
-                _StatCard(label: 'Balance (Utang)', value: formatPeso(customer.balance), highlight: customer.balance > 0),
+                _StatCard(
+                  label: 'Balance (Utang)',
+                  value: formatPeso(customer.balance),
+                  highlight: customer.balance > 0,
+                ),
                 _StatCard(label: 'Credit limit', value: limitText),
                 _StatCard(label: 'Available credit', value: available),
-                _StatCard(label: 'Status', value: customer.isActive ? 'Active' : 'Inactive'),
+                _StatCard(
+                  label: 'Status',
+                  value: customer.isActive ? 'Active' : 'Inactive',
+                ),
               ],
             ),
             if ((customer.notes ?? '').isNotEmpty) ...[
               const SizedBox(height: 12),
-              Text('Notes: ${customer.notes}', style: theme.textTheme.bodySmall),
+              Text(
+                'Notes: ${customer.notes}',
+                style: theme.textTheme.bodySmall,
+              ),
             ],
             const SizedBox(height: 16),
             Row(
@@ -317,8 +331,9 @@ class _CustomerDetail extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Payment history',
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 FilledButton.tonalIcon(
@@ -343,10 +358,12 @@ class _CustomerDetail extends StatelessWidget {
     CustomersProvider provider,
     String customerId,
   ) {
-    if (provider.isLoadingPayments && provider.paymentsCustomerId == customerId) {
+    if (provider.isLoadingPayments &&
+        provider.paymentsCustomerId == customerId) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (provider.paymentsError != null && provider.paymentsCustomerId == customerId) {
+    if (provider.paymentsError != null &&
+        provider.paymentsCustomerId == customerId) {
       return _ErrorView(
         message: provider.paymentsError!,
         onRetry: () => provider.loadPayments(customerId),
@@ -368,7 +385,11 @@ class _CustomerDetail extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({required this.label, required this.value, this.highlight = false});
+  const _StatCard({
+    required this.label,
+    required this.value,
+    this.highlight = false,
+  });
   final String label;
   final String value;
   final bool highlight;
@@ -418,10 +439,16 @@ class _PaymentTile extends StatelessWidget {
       leading: CircleAvatar(
         radius: 18,
         backgroundColor: theme.colorScheme.primaryContainer,
-        child: Icon(Icons.south_west, size: 18, color: theme.colorScheme.onPrimaryContainer),
+        child: Icon(
+          Icons.south_west,
+          size: 18,
+          color: theme.colorScheme.onPrimaryContainer,
+        ),
       ),
-      title: Text(formatPeso(payment.amount),
-          style: const TextStyle(fontWeight: FontWeight.w600)),
+      title: Text(
+        formatPeso(payment.amount),
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
       subtitle: Text(subtitle),
     );
   }
@@ -475,13 +502,17 @@ class _ErrorView extends StatelessWidget {
   }
 }
 
-Future<void> _openCustomerForm(BuildContext context, {Customer? existing}) async {
+Future<void> _openCustomerForm(
+  BuildContext context, {
+  Customer? existing,
+}) async {
   final name = TextEditingController(text: existing?.name ?? '');
   final phone = TextEditingController(text: existing?.phone ?? '');
   final email = TextEditingController(text: existing?.email ?? '');
   final address = TextEditingController(text: existing?.address ?? '');
   final limit = TextEditingController(
-      text: existing != null ? existing.creditLimit.toStringAsFixed(2) : '0.00');
+    text: existing != null ? existing.creditLimit.toStringAsFixed(2) : '0.00',
+  );
   final notes = TextEditingController(text: existing?.notes ?? '');
   bool active = existing?.isActive ?? true;
   final formKey = GlobalKey<FormState>();
@@ -503,25 +534,28 @@ Future<void> _openCustomerForm(BuildContext context, {Customer? existing}) async
                   TextFormField(
                     controller: name,
                     decoration: const InputDecoration(labelText: 'Full name'),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Name is required'
+                        : null,
                   ),
                   const SizedBox(height: 12),
-                  Row(children: [
-                    Expanded(
-                      child: TextFormField(
-                        controller: phone,
-                        decoration: const InputDecoration(labelText: 'Phone'),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: phone,
+                          decoration: const InputDecoration(labelText: 'Phone'),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextFormField(
-                        controller: email,
-                        decoration: const InputDecoration(labelText: 'Email'),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextFormField(
+                          controller: email,
+                          decoration: const InputDecoration(labelText: 'Email'),
+                        ),
                       ),
-                    ),
-                  ]),
+                    ],
+                  ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: address,
@@ -534,10 +568,11 @@ Future<void> _openCustomerForm(BuildContext context, {Customer? existing}) async
                     decoration: const InputDecoration(
                       labelText: 'Credit limit (₱, 0 = no limit)',
                     ),
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                     ],
                     validator: (v) {
                       final n = double.tryParse(v?.trim() ?? '');
@@ -548,7 +583,9 @@ Future<void> _openCustomerForm(BuildContext context, {Customer? existing}) async
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: notes,
-                    decoration: const InputDecoration(labelText: 'Notes (optional)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Notes (optional)',
+                    ),
                     maxLines: 2,
                   ),
                   const SizedBox(height: 8),
@@ -574,7 +611,9 @@ Future<void> _openCustomerForm(BuildContext context, {Customer? existing}) async
                 : () async {
                     if (!formKey.currentState!.validate()) return;
                     setD(() => saving = true);
-                    final err = await ctx.read<CustomersProvider>().saveCustomer(
+                    final err = await ctx
+                        .read<CustomersProvider>()
+                        .saveCustomer(
                           id: existing?.id,
                           name: name.text,
                           phone: phone.text,
@@ -595,7 +634,10 @@ Future<void> _openCustomerForm(BuildContext context, {Customer? existing}) async
                   },
             child: saving
                 ? const SizedBox(
-                    width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Text('Save'),
           ),
         ],
@@ -620,11 +662,13 @@ Future<void> _confirmDelete(BuildContext context, Customer c) async {
       content: Text('Delete "${c.name}"? This cannot be undone.'),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel')),
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancel'),
+        ),
         FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete')),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Delete'),
+        ),
       ],
     ),
   );
@@ -637,7 +681,8 @@ Future<void> _confirmDelete(BuildContext context, Customer c) async {
 
 Future<void> _openPaymentDialog(BuildContext context, Customer c) async {
   final amount = TextEditingController(
-      text: c.balance > 0 ? c.balance.toStringAsFixed(2) : '');
+    text: c.balance > 0 ? c.balance.toStringAsFixed(2) : '',
+  );
   final notes = TextEditingController();
   String method = 'cash';
   final formKey = GlobalKey<FormState>();
@@ -656,42 +701,55 @@ Future<void> _openPaymentDialog(BuildContext context, Customer c) async {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Customer: ${c.name}',
-                    style: Theme.of(ctx).textTheme.titleSmall),
+                Text(
+                  'Customer: ${c.name}',
+                  style: Theme.of(ctx).textTheme.titleSmall,
+                ),
                 const SizedBox(height: 4),
                 Text('Outstanding balance: ${formatPeso(c.balance)}'),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: amount,
                   decoration: const InputDecoration(labelText: 'Amount (₱)'),
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                   ],
                   validator: (v) {
                     final n = double.tryParse(v?.trim() ?? '');
-                    if (n == null || n <= 0) return 'Enter an amount greater than 0';
-                    if (n > c.balance + 0.001) return 'Cannot exceed outstanding balance';
+                    if (n == null || n <= 0) {
+                      return 'Enter an amount greater than 0';
+                    }
+                    if (n > c.balance + 0.001) {
+                      return 'Cannot exceed outstanding balance';
+                    }
                     return null;
                   },
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: method,
-                  decoration: const InputDecoration(labelText: 'Payment method'),
+                  decoration: const InputDecoration(
+                    labelText: 'Payment method',
+                  ),
                   items: const [
                     DropdownMenuItem(value: 'cash', child: Text('Cash')),
                     DropdownMenuItem(value: 'gcash', child: Text('GCash')),
                     DropdownMenuItem(
-                        value: 'bank_transfer', child: Text('Bank transfer')),
+                      value: 'bank_transfer',
+                      child: Text('Bank transfer'),
+                    ),
                   ],
                   onChanged: (v) => setD(() => method = v ?? 'cash'),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: notes,
-                  decoration: const InputDecoration(labelText: 'Notes (optional)'),
+                  decoration: const InputDecoration(
+                    labelText: 'Notes (optional)',
+                  ),
                   maxLines: 2,
                 ),
               ],
@@ -709,7 +767,9 @@ Future<void> _openPaymentDialog(BuildContext context, Customer c) async {
                 : () async {
                     if (!formKey.currentState!.validate()) return;
                     setD(() => saving = true);
-                    final err = await ctx.read<CustomersProvider>().recordPayment(
+                    final err = await ctx
+                        .read<CustomersProvider>()
+                        .recordPayment(
                           customerId: c.id,
                           amount: double.parse(amount.text.trim()),
                           method: method,
@@ -726,7 +786,10 @@ Future<void> _openPaymentDialog(BuildContext context, Customer c) async {
                   },
             child: saving
                 ? const SizedBox(
-                    width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Text('Save payment'),
           ),
         ],

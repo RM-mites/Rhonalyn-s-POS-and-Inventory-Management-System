@@ -1,45 +1,26 @@
 import 'dart:math' as math;
 
-import 'package:supabase_flutter/supabase_flutter.dart';
-
+import '../api/api_client.dart';
 import '../models/reports_data.dart';
-import '../supabase/supabase_client.dart';
 
 class ReportsRepository {
-  ReportsRepository({SupabaseClient? client})
-      : _client = client ?? SupabaseManager.client;
+  ReportsRepository({ApiClient? api}) : _api = api ?? ApiClient.shared;
 
-  final SupabaseClient _client;
+  final ApiClient _api;
 
   Future<ReportsData> fetchReports({required int rangeDays}) async {
+    final json = await _api.getJson(
+      '/reports',
+      query: <String, dynamic>{'rangeDays': rangeDays},
+    );
+
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final from = today.subtract(Duration(days: math.max(rangeDays - 1, 0)));
-    final fromIso = from.toUtc().toIso8601String();
 
-    final salesRes = await _client
-        .from('sales')
-        .select('id, created_at, total, payment_method, status')
-        .eq('status', 'completed')
-        .gte('created_at', fromIso)
-        .order('created_at');
-
-    final itemsRes = await _client
-        .from('v_sale_item_details')
-        .select(
-            'sale_id, created_at, product_name, description, quantity, line_total, is_custom')
-        .eq('status', 'completed')
-        .gte('created_at', fromIso);
-
-    final lowStockRes = await _client
-        .from('v_low_stock')
-        .select('product_name, label, sku, stock_qty, threshold')
-        .order('stock_qty');
-
-    final sales = (salesRes as List).cast<Map<String, dynamic>>();
-    final items = (itemsRes as List).cast<Map<String, dynamic>>();
-    final lowStock = (lowStockRes as List)
-        .cast<Map<String, dynamic>>()
+    final sales = _rows(json['sales']);
+    final items = _rows(json['items']);
+    final lowStock = _rows(json['lowStock'])
         .map(LowStockEntry.fromMap)
         .toList();
 
@@ -81,40 +62,49 @@ class ReportsRepository {
       final displayName = (productName != null && productName.isNotEmpty)
           ? productName
           : (description != null && description.isNotEmpty)
-              ? description
-              : 'Unnamed item';
+          ? description
+          : 'Unnamed item';
       final bucket = products.putIfAbsent(displayName, _ProductAccumulator.new);
       bucket.quantity += qty;
       bucket.revenue += revenue;
       if (isCustom) bucket.customLines += 1;
     }
 
-    final dailyPoints = daily.entries
-        .map((e) => DailySalesPoint(
-              date: e.key,
-              total: e.value.total,
-              salesCount: e.value.count,
-            ))
-        .toList()
-      ..sort((a, b) => a.date.compareTo(b.date));
+    final dailyPoints =
+        daily.entries
+            .map(
+              (e) => DailySalesPoint(
+                date: e.key,
+                total: e.value.total,
+                salesCount: e.value.count,
+              ),
+            )
+            .toList()
+          ..sort((a, b) => a.date.compareTo(b.date));
 
-    final topProducts = products.entries
-        .map((e) => TopProduct(
-              name: e.key,
-              quantity: e.value.quantity,
-              revenue: e.value.revenue,
-            ))
-        .toList()
-      ..sort((a, b) => b.revenue.compareTo(a.revenue));
+    final topProducts =
+        products.entries
+            .map(
+              (e) => TopProduct(
+                name: e.key,
+                quantity: e.value.quantity,
+                revenue: e.value.revenue,
+              ),
+            )
+            .toList()
+          ..sort((a, b) => b.revenue.compareTo(a.revenue));
 
-    final paymentBreakdown = payments.entries
-        .map((e) => PaymentBreakdown(
-              method: e.key,
-              total: e.value.total,
-              count: e.value.count,
-            ))
-        .toList()
-      ..sort((a, b) => b.total.compareTo(a.total));
+    final paymentBreakdown =
+        payments.entries
+            .map(
+              (e) => PaymentBreakdown(
+                method: e.key,
+                total: e.value.total,
+                count: e.value.count,
+              ),
+            )
+            .toList()
+          ..sort((a, b) => b.total.compareTo(a.total));
 
     final totalSales = sales.length;
     return ReportsData(
@@ -130,6 +120,14 @@ class ReportsRepository {
       payments: paymentBreakdown,
       lowStock: lowStock,
     );
+  }
+
+  List<Map<String, dynamic>> _rows(Object? raw) {
+    if (raw is! List) return const <Map<String, dynamic>>[];
+    return raw
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
   }
 
   static DateTime? _parseDate(dynamic raw) {

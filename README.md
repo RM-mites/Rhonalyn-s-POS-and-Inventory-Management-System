@@ -1,123 +1,208 @@
 # Rhonalyn's POS & Inventory
 
-A point-of-sale and inventory management desktop app for a small furniture
-enterprise. Built with Flutter (Windows) and Supabase (hosted PostgreSQL).
+Flutter Windows desktop POS and inventory system backed by a Dart Shelf API and PostgreSQL.
 
-## Current status
+## Architecture
 
-All planned phases (0–9) are implemented. Automated verification (static analysis, 21 tests, Windows debug build) passes. A manual smoke test against your Supabase project with real credentials is still recommended before deployment.
+```text
+Flutter app -> HTTPS API (Dart Shelf) -> PostgreSQL (TLS)
+```
 
-### Implemented
-- Supabase bootstrap with `.env` config, schema/migrations, RLS, and atomic RPCs (`create_sale`, `void_sale`, `adjust_stock`, `record_credit_payment`)
-- Email/password auth with profile/role loading (Admin, Cashier, Inventory Manager), inactive-account handling, and a role-based `NavigationRail` shell/dashboard
-- Products & categories: CRUD for categories and products, inline variant management (SKU/label/size/color/material/price/stock, track/active, low-stock override, made-to-order flag), search
-- Inventory: stock-level view with search and low-stock badges, Restock/Deduct adjustments with notes, and a stock-movement audit history
-- Customers & credit: customer CRUD (contact/address, credit limit, active flag), balance/available-credit view, and payment recording via `record_credit_payment` with payment history
-- POS: product/variant cart, custom and made-to-order lines (specs, price override, deposit/due date/delivery), checkout (cash/GCash/bank/credit) via `create_sale`, and on-screen receipt
-- Sales history: list/search/filter by status and payment method, sale detail with line items and made-to-order job info, and admin void via `void_sale`
-- Reports & analytics: date-range KPIs, daily sales trend (`fl_chart`), payment mix, top products by revenue, and low-stock alerts
-- Settings & team: store details/receipt footer/low-stock defaults (used by receipts and new products), and admin management of staff roles/active status with self/last-admin lockout guards
-
-### Verification
-- Static analysis: `dart analyze lib test`
-- Tests: `flutter test` (21 tests)
-- Windows build: `flutter build windows --debug`
+- The Flutter app never connects to PostgreSQL.
+- The app only knows `API_BASE_URL`; database credentials live on the server.
+- Authentication uses one PostgreSQL `LOGIN` role per staff account.
+- API sessions are opaque tokens stored hashed in `auth_sessions`.
+- Row visibility and role checks are enforced in API queries and handlers.
+- SQL is limited to tables, constraints, indexes, one `updated_at` trigger, and two views.
 
 ## Tech stack
 
-| Layer | Choice |
+| Layer | Technology |
 | --- | --- |
-| UI | Flutter 3.47 (Material 3), Windows desktop |
-| State | `provider` |
-| Backend | Supabase Auth + Postgres + RLS + RPCs |
-| Charts | `fl_chart` |
-| Config | `flutter_dotenv` |
-| Formatting | `intl` (₱ currency) |
+| Client | Flutter, Provider, flutter_dotenv, flutter_secure_storage |
+| API | Dart Shelf, shelf_router |
+| Database | PostgreSQL with TLS |
+| Auth | PostgreSQL native roles, DB-backed opaque sessions |
 
-## Quick start
+## Setup
 
-1. Follow [supabase/README.md](supabase/README.md) to create the project and
-   run the migrations.
-2. Copy `.env.example` to `.env` and add your Supabase URL and anon key.
-3. Create your first user in **Supabase → Authentication → Users**, then
-   promote it to admin (the signup trigger defaults new profiles to `cashier`):
-   ```sql
-   update public.profiles
-   set role = 'admin', full_name = 'Store Admin', is_active = true
-   where id = (select id from auth.users where email = 'you@example.com');
-   ```
-4. Run:
+### 1. Prepare the database
+
+Create an empty PostgreSQL database, then apply:
 
 ```powershell
-flutter pub get
-flutter run -d windows
+psql "$env:DATABASE_URL" -f database/001_schema.sql
+psql "$env:DATABASE_URL" -f database/002_seed.sql
 ```
 
-Sign in with that admin account to access the role-based shell (Products/Inventory are available to Admin and Inventory Manager). Create additional staff in **Supabase → Authentication → Users**; their profiles appear in the app's **Team** screen, where admins can set roles and activation.
+`001_schema.sql` creates the business tables, `sale_receipt_seq`, indexes, `v_sale_item_details`, `v_low_stock`, the NOLOGIN group roles (`pos_admin`, `pos_cashier`, `pos_inventory`), and the LOGIN `pos_api` role with `CREATEROLE`.
+
+Set the `pos_api` password after running the schema if it was not set during creation:
+
+```sql
+alter role pos_api with login password 'replace-with-a-strong-password';
+```
+
+### 2. Configure the server
+
+Copy `server/.env.example` to your environment and set:
+
+| Variable | Description |
+| --- | --- |
+| `API_HOST` | API bind host, default `0.0.0.0` |
+| `API_PORT` | API port, default `8080` |
+| `CORS_ORIGIN` | Allowed origin, default `*` |
+| `DB_HOST` | PostgreSQL host |
+| `DB_PORT` | PostgreSQL port, default `5432` |
+| `DB_NAME` | Database name, default `rhonalyns_pos` |
+| `DB_USER` | API database user, default `pos_api` |
+| `DB_PASSWORD` | API database password, required |
+| `DB_SSL_MODE` | `verifyFull`, `require`, or `disable` |
+| `TLS_CERT_FILE` | Optional HTTPS certificate path |
+| `TLS_KEY_FILE` | Optional HTTPS private key path |
+
+Set `TLS_CERT_FILE` and `TLS_KEY_FILE` together to serve HTTPS directly. Otherwise, terminate TLS at a reverse proxy and keep the API bound privately.
+
+`verifyca` is accepted as an alias for `verifyFull`; the client verifies the certificate chain and hostname.
+
+### 3. Bootstrap the first administrator
+
+```powershell
+cd server
+dart pub get
+dart run bin/bootstrap_admin.dart
+```
+
+The script prompts for email, full name, and password. It creates the `pos_user_<uuid>` database role, grants the `pos_admin` group, and inserts the matching profile.
+
+### 4. Start the API
+
+```powershell
+cd server
+dart run bin/server.dart
+```
+
+The API exposes `GET /health`; it returns HTTP 200 with `database: ok` when PostgreSQL is reachable.
+
+### 5. Configure the Flutter app
+
+Copy `.env.example` to `.env` and set the API origin:
+
+```dotenv
+API_BASE_URL=https://api.example.com
+```
+
+For local development:
+
+```dotenv
+API_BASE_URL=http://localhost:8080
+```
+
+The refresh token is stored with `flutter_secure_storage`; the access token is kept in memory and refreshed automatically after a 401 response.
+
+## Role model
+
+| Role | Access |
+| --- | --- |
+| Admin | Everything, including team management, settings, voiding sales |
+| Cashier | Sales, customers, credit payments, read-only catalog and inventory |
+| Inventory Manager | Catalog and inventory changes, read-only sales and customers |
+
+Each staff profile owns a quoted PostgreSQL role named `pos_user_<profile-uuid>`. That role is a member of `pos_admin`, `pos_cashier`, or `pos_inventory`. The API connects as `pos_api`, starts a transaction, executes `SET LOCAL ROLE "pos_user_<uuid>"`, then runs the request's SQL.
+
+## API endpoints
+
+### Auth
+
+| Method | Path | Description |
+| --- | --- | --- |
+| POST | `/auth/login` | Email/password login |
+| POST | `/auth/refresh` | Rotate access and refresh tokens |
+| POST | `/auth/logout` | Revoke the refresh session |
+| GET | `/auth/me` | Current profile |
+
+### Catalog
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/categories` | List categories |
+| POST | `/categories` | Create category |
+| PUT | `/categories/:id` | Update category |
+| DELETE | `/categories/:id` | Delete category |
+| GET | `/products` | List products with variants |
+| POST | `/products` | Create product |
+| PUT | `/products/:id` | Update product |
+| DELETE | `/products/:id` | Delete product |
+| POST | `/variants` | Create variant |
+| PUT | `/variants/:id` | Update variant |
+| DELETE | `/variants/:id` | Delete variant |
+
+### Inventory and customers
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/inventory` | List variant stock |
+| GET | `/stock-movements` | List movements, optional `variantId` and `limit` |
+| POST | `/inventory/adjust` | Adjust stock |
+| GET | `/customers` | List customers |
+| POST | `/customers` | Create customer |
+| PUT | `/customers/:id` | Update customer |
+| DELETE | `/customers/:id` | Delete customer |
+| GET | `/customers/:id/payments` | List credit payments |
+| POST | `/customers/:id/payments` | Record credit payment |
+
+### Sales and reports
+
+| Method | Path | Description |
+| --- | --- | --- |
+| POST | `/sales` | Create sale |
+| GET | `/sales` | List sales, optional `limit` |
+| GET | `/sales/:id` | Sale detail with items and jobs |
+| POST | `/sales/:id/void` | Void sale |
+| GET | `/reports?rangeDays=30` | Report data |
+
+### Settings and team
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/settings` | Store settings |
+| PUT | `/settings` | Update store settings |
+| GET | `/team` | List staff |
+| POST | `/team` | Create staff account |
+| PUT | `/team/:id` | Update staff role/name/activation |
+| POST | `/team/:id/reset-password` | Reset staff password |
 
 ## Project layout
 
+```text
+database/                PostgreSQL schema and seed data
+server/bin/              API and admin bootstrap entrypoints
+server/lib/src/          Config, auth, database, services, middleware
+lib/core/config/         Client environment access
+lib/data/api/            HTTP client, exceptions, token model
+lib/data/models/         Shared view models
+lib/data/repositories/   API-backed repositories
+lib/features/            UI and state management
 ```
-lib/
-  app.dart, main.dart      App bootstrap and provider/auth wiring
-  core/
-    config/                .env access (Supabase URL/anon key)
-    theme/                 Material 3 theme
-    utils/                 Formatting helpers (₱, dates)
-  data/
-    models/                profile, role, category, product/variant,
-                           inventory item, stock movement, customer/credit,
-                           cart/sale, reports summary
-    repositories/          auth, catalog, inventory, customers, sales,
-                           reports (Supabase)
-    supabase/              Supabase client
-  features/
-    startup/               Setup/connection screen
-    auth/                  Login, auth gate, session/profile provider
-    shell/                 Role-based NavigationRail and placeholders
-    dashboard/             Role-aware dashboard
-    products/              Category and product/variant management
-    inventory/             Stock levels, adjustments, movement history
-    customers/             Customer list/detail, credit (utang), payments
-    pos/                   Cart, custom/made-to-order lines, checkout
-    sales/                 Sales history, detail, admin void
-    reports/               KPIs, sales trend, payment mix, stock alerts
-    team/                  Staff list, role/active editing
-    settings/              Store details, receipt footer, low-stock default
-supabase/
-  migrations/              0001 schema, 0002 functions/RPCs, 0003 RLS, 0004 seed
-  README.md                Database setup and role/permission reference
-test/                      Unit and widget tests
-```
-
-Scaffolded (upcoming): additional `data` models/repositories as needed for Phase 9 polish.
-
-## Build phases
-
-| Phase | Scope | Status |
-| --- | --- | --- |
-| 0 | Dependencies, schema, RPCs, RLS, app bootstrap | Done |
-| 1 | Auth, profiles/roles, role-based shell, dashboard | Done |
-| 2 | Categories and product/variant management | Done |
-| 3 | Inventory adjustments and movement history | Done |
-| 4 | Customers and store credit | Done |
-| 5 | POS cart, checkout, receipt, made-to-order | Done |
-| 6 | Sales history and void | Done |
-| 7 | Reports and analytics | Done |
-| 8 | Settings and team management | Done |
-| 9 | Seed data, tests, polish | Done |
 
 ## Verification
 
 ```powershell
+cd server
+dart analyze
+dart test
+```
+
+```powershell
+flutter pub get
 flutter analyze
 flutter test
+flutter build windows --debug
 ```
 
 ## Notes
 
 - The app requires internet access; there is no offline queue in v1.
-- Only the Supabase anon key ships with the app. The `service_role` key must
-  never be added to `.env` or committed.
+- No database credentials or staff passwords are bundled into the Flutter app.
 - Receipts are displayed on screen only; printing is a future enhancement.
-- No barcode scanning. Role access is enforced by both the UI and Supabase RLS/RPCs.
+- No barcode scanning. Role access is enforced in the API and reflected in the UI.

@@ -1,24 +1,16 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
+import '../api/api_client.dart';
 import '../models/category.dart';
 import '../models/product.dart';
 import '../models/product_variant.dart';
-import '../supabase/supabase_client.dart';
 
 class CatalogRepository {
-  CatalogRepository({SupabaseClient? client})
-      : _client = client ?? SupabaseManager.client;
+  CatalogRepository({ApiClient? api}) : _api = api ?? ApiClient.shared;
 
-  final SupabaseClient _client;
+  final ApiClient _api;
 
   Future<List<Category>> fetchCategories() async {
-    final data = await _client
-        .from('categories')
-        .select()
-        .order('name', ascending: true);
-    return (data as List)
-        .map((e) => Category.fromMap(Map<String, dynamic>.from(e as Map)))
-        .toList();
+    final rows = await _api.getList('/categories');
+    return rows.map(Category.fromMap).toList();
   }
 
   Future<Category> saveCategory({
@@ -26,37 +18,21 @@ class CatalogRepository {
     required String name,
     String? description,
   }) async {
-    final payload = {
+    final body = <String, dynamic>{
       'name': name.trim(),
-      'description': _nullIfBlank(description),
+      'description': description?.trim(),
     };
-    final row = id == null
-        ? await _client.from('categories').insert(payload).select().single()
-        : await _client
-            .from('categories')
-            .update(payload)
-            .eq('id', id)
-            .select()
-            .single();
-    return Category.fromMap(Map<String, dynamic>.from(row));
+    final json = id == null
+        ? await _api.postJson('/categories', body: body)
+        : await _api.putJson('/categories/$id', body: body);
+    return Category.fromMap(json);
   }
 
-  Future<void> deleteCategory(String id) async {
-    await _client.from('categories').delete().eq('id', id);
-  }
+  Future<void> deleteCategory(String id) => _api.delete('/categories/$id');
 
   Future<List<Product>> fetchProducts() async {
-    final data = await _client
-        .from('products')
-        .select('*, categories(*), product_variants(*)')
-        .order('name', ascending: true);
-    final products = (data as List)
-        .map((e) => Product.fromMap(Map<String, dynamic>.from(e as Map)))
-        .toList();
-    for (final p in products) {
-      p.variants.sort((a, b) => a.label.compareTo(b.label));
-    }
-    return products;
+    final rows = await _api.getList('/products');
+    return rows.map(Product.fromMap).toList();
   }
 
   Future<String> saveProduct({
@@ -71,51 +47,33 @@ class CatalogRepository {
     String? imageUrl,
     required bool isActive,
   }) async {
-    final payload = {
+    final body = <String, dynamic>{
       'name': name.trim(),
       'sku': sku.trim(),
-      'category_id': _nullIfBlank(categoryId),
-      'description': _nullIfBlank(description),
+      'category_id': categoryId,
+      'description': description,
       'base_price': basePrice,
       'is_made_to_order': isMadeToOrder,
       'low_stock_threshold': lowStockThreshold,
-      'image_url': _nullIfBlank(imageUrl),
+      'image_url': imageUrl,
       'is_active': isActive,
     };
-    final row = id == null
-        ? await _client.from('products').insert(payload).select('id').single()
-        : await _client
-            .from('products')
-            .update(payload)
-            .eq('id', id)
-            .select('id')
-            .single();
-    return (row['id'] as String);
+    final json = id == null
+        ? await _api.postJson('/products', body: body)
+        : await _api.putJson('/products/$id', body: body);
+    return json['id'] as String;
   }
 
-  Future<void> deleteProduct(String id) async {
-    await _client.from('products').delete().eq('id', id);
-  }
+  Future<void> deleteProduct(String id) => _api.delete('/products/$id');
 
   Future<void> saveVariant(String productId, VariantDraft draft) async {
-    final map = draft.toMap(productId);
+    final body = draft.toMap(productId);
     if (draft.id == null) {
-      map.remove('id');
-      await _client.from('product_variants').insert(map);
+      await _api.postJson('/variants', body: body);
     } else {
-      await _client
-          .from('product_variants')
-          .update(map..remove('id'))
-          .eq('id', draft.id!);
+      await _api.putJson('/variants/${draft.id}', body: body);
     }
   }
 
-  Future<void> deleteVariant(String id) async {
-    await _client.from('product_variants').delete().eq('id', id);
-  }
-
-  static String? _nullIfBlank(String? v) {
-    final t = v?.trim();
-    return (t == null || t.isEmpty) ? null : t;
-  }
+  Future<void> deleteVariant(String id) => _api.delete('/variants/$id');
 }

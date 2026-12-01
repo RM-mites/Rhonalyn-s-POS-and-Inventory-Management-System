@@ -1,8 +1,3 @@
--- ============================================================================
--- Rhonalyn's POS & Inventory - Sample seed data (optional)
--- Run after 0003_rls.sql. Safe to re-run.
--- ============================================================================
-
 insert into public.categories (name, description) values
   ('Seating', 'Chairs, sofas, and benches'),
   ('Tables', 'Dining, coffee, and work tables'),
@@ -11,9 +6,6 @@ insert into public.categories (name, description) values
   ('Living Room', 'Accent and occasional furniture')
 on conflict (name) do nothing;
 
--- ---------------------------------------------------------------------------
--- Products
--- ---------------------------------------------------------------------------
 insert into public.products
   (name, sku, category_id, description, base_price, is_made_to_order, low_stock_threshold)
 values
@@ -35,9 +27,6 @@ values
    'Made-to-order dining set sized and finished per customer.', 0.00, true, 0)
 on conflict (sku) do nothing;
 
--- ---------------------------------------------------------------------------
--- Variants
--- ---------------------------------------------------------------------------
 insert into public.product_variants
   (product_id, sku, label, size, color, material, price, stock_qty, low_stock_threshold, track_stock)
 select p.id, v.sku, v.label, v.size, v.color, v.material, v.price, v.stock_qty, v.threshold, v.track_stock
@@ -60,9 +49,6 @@ from (values
 join public.products p on p.sku = v.product_sku
 on conflict (sku) do nothing;
 
--- ---------------------------------------------------------------------------
--- Initial stock movement audit entries
--- ---------------------------------------------------------------------------
 insert into public.stock_movements (variant_id, movement_type, quantity_change, notes)
 select v.id, 'initial', v.stock_qty, 'Opening stock (seed data)'
 from public.product_variants v
@@ -72,9 +58,6 @@ where v.stock_qty > 0
     where m.variant_id = v.id and m.movement_type = 'initial'
   );
 
--- ---------------------------------------------------------------------------
--- Customers
--- ---------------------------------------------------------------------------
 insert into public.customers (name, phone, email, address, credit_limit, balance, notes)
 select c.name, c.phone, c.email, c.address, c.credit_limit, c.balance, c.notes
 from (values

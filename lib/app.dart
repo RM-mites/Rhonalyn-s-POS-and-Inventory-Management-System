@@ -18,7 +18,7 @@ class RhonalynsApp extends StatelessWidget {
   const RhonalynsApp({super.key, this.initError});
 
   /// Non-null when the app could not initialise (for example, missing
-  /// Supabase credentials). Displayed by [StartupScreen].
+  /// API configuration). Displayed by [StartupScreen].
   final String? initError;
 
   @override

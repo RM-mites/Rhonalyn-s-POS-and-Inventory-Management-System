@@ -86,33 +86,33 @@ class VariantDraft {
   bool isActive;
 
   factory VariantDraft.fromVariant(ProductVariant v) => VariantDraft(
-        id: v.id,
-        sku: v.sku,
-        label: v.label,
-        size: v.size,
-        color: v.color,
-        material: v.material,
-        price: v.price,
-        stockQty: v.stockQty,
-        lowStockThreshold: v.lowStockThreshold,
-        trackStock: v.trackStock,
-        isActive: v.isActive,
-      );
+    id: v.id,
+    sku: v.sku,
+    label: v.label,
+    size: v.size,
+    color: v.color,
+    material: v.material,
+    price: v.price,
+    stockQty: v.stockQty,
+    lowStockThreshold: v.lowStockThreshold,
+    trackStock: v.trackStock,
+    isActive: v.isActive,
+  );
 
   Map<String, dynamic> toMap(String productId) => {
-        if (id != null) 'id': id,
-        'product_id': productId,
-        'sku': sku.trim(),
-        'label': label.trim(),
-        'size': _nullIfBlank(size),
-        'color': _nullIfBlank(color),
-        'material': _nullIfBlank(material),
-        'price': price,
-        'stock_qty': stockQty,
-        'low_stock_threshold': lowStockThreshold,
-        'track_stock': trackStock,
-        'is_active': isActive,
-      };
+    if (id != null) 'id': id,
+    'product_id': productId,
+    'sku': sku.trim(),
+    'label': label.trim(),
+    'size': _nullIfBlank(size),
+    'color': _nullIfBlank(color),
+    'material': _nullIfBlank(material),
+    'price': price,
+    'stock_qty': stockQty,
+    'low_stock_threshold': lowStockThreshold,
+    'track_stock': trackStock,
+    'is_active': isActive,
+  };
 
   static String? _nullIfBlank(String? v) {
     final t = v?.trim();

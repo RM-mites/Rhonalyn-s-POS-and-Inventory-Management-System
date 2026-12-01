@@ -50,8 +50,9 @@ class _TeamScreenState extends State<TeamScreen> {
                   children: [
                     Text(
                       'Team & Roles',
-                      style: theme.textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     Text(
                       '${provider.members.length} account(s) • '
@@ -85,9 +86,8 @@ class _TeamScreenState extends State<TeamScreen> {
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Staff accounts are created in Supabase Authentication. '
-                      'New accounts appear here automatically as Cashier. '
-                      'Admins can change roles and activation status; '
+                      'Staff accounts are created by an administrator through '
+                      'the API. Admins can change roles and activation status; '
                       'deactivated accounts are signed out on their next login.',
                     ),
                   ),
@@ -109,9 +109,7 @@ class _TeamScreenState extends State<TeamScreen> {
                   onChanged: (v) => setState(() => _query = v.trim()),
                 ),
                 const SizedBox(height: 12),
-                Expanded(
-                  child: _buildList(context, provider, members),
-                ),
+                Expanded(child: _buildList(context, provider, members)),
               ],
             ),
           ),
@@ -186,10 +184,7 @@ class _MemberTile extends StatelessWidget {
             ),
             if (!member.isActive) ...[
               const SizedBox(width: 8),
-              _Tag(
-                label: 'INACTIVE',
-                color: theme.colorScheme.error,
-              ),
+              _Tag(label: 'INACTIVE', color: theme.colorScheme.error),
             ],
           ],
         ),
@@ -291,7 +286,8 @@ Future<void> _openMemberEditor(BuildContext context, Profile member) async {
   final provider = context.read<TeamProvider>();
   final currentId = context.read<AuthProvider>().profile?.id;
   final isSelf = member.id == currentId;
-  final isLastActiveAdmin = member.role == UserRole.admin &&
+  final isLastActiveAdmin =
+      member.role == UserRole.admin &&
       member.isActive &&
       provider.activeAdminCount <= 1;
   final lockAccess = isSelf || isLastActiveAdmin;
@@ -344,8 +340,9 @@ Future<void> _openMemberEditor(BuildContext context, Profile member) async {
                         : 'Cannot sign in until reactivated.',
                   ),
                   value: isActive,
-                  onChanged:
-                      lockAccess ? null : (v) => setD(() => isActive = v),
+                  onChanged: lockAccess
+                      ? null
+                      : (v) => setD(() => isActive = v),
                 ),
                 if (lockAccess)
                   Padding(
@@ -355,8 +352,8 @@ Future<void> _openMemberEditor(BuildContext context, Profile member) async {
                           ? 'You cannot change your own role or deactivate your own account.'
                           : 'At least one active admin is required.',
                       style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(ctx).colorScheme.onSurfaceVariant,
-                          ),
+                        color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
               ],
@@ -375,11 +372,11 @@ Future<void> _openMemberEditor(BuildContext context, Profile member) async {
                     if (!formKey.currentState!.validate()) return;
                     setD(() => saving = true);
                     final err = await ctx.read<TeamProvider>().saveMember(
-                          member: member,
-                          fullName: nameCtrl.text,
-                          role: role,
-                          isActive: isActive,
-                        );
+                      member: member,
+                      fullName: nameCtrl.text,
+                      role: role,
+                      isActive: isActive,
+                    );
                     if (!ctx.mounted) return;
                     setD(() => saving = false);
                     if (err != null) {

@@ -41,7 +41,9 @@ class Product {
       name: (map['name'] as String?) ?? '',
       sku: (map['sku'] as String?) ?? '',
       categoryId: map['category_id'] as String?,
-      category: catMap is Map<String, dynamic> ? Category.fromMap(catMap) : null,
+      category: catMap is Map<String, dynamic>
+          ? Category.fromMap(catMap)
+          : null,
       description: map['description'] as String?,
       basePrice: _toDouble(map['base_price']),
       isMadeToOrder: map['is_made_to_order'] as bool? ?? false,
@@ -50,9 +52,9 @@ class Product {
       isActive: map['is_active'] as bool? ?? true,
       variants: variantsRaw is List
           ? variantsRaw
-              .whereType<Map<String, dynamic>>()
-              .map(ProductVariant.fromMap)
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map(ProductVariant.fromMap)
+                .toList()
           : const [],
     );
   }

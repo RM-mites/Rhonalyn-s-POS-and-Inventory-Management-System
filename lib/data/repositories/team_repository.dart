@@ -1,24 +1,33 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
+import '../api/api_client.dart';
 import '../models/profile.dart';
 import '../models/user_role.dart';
-import '../supabase/supabase_client.dart';
 
 class TeamRepository {
-  TeamRepository({SupabaseClient? client})
-      : _client = client ?? SupabaseManager.client;
+  TeamRepository({ApiClient? api}) : _api = api ?? ApiClient.shared;
 
-  final SupabaseClient _client;
+  final ApiClient _api;
 
   Future<List<Profile>> fetchMembers() async {
-    final res = await _client
-        .from('profiles')
-        .select('id, full_name, role, is_active, created_at, updated_at')
-        .order('full_name', ascending: true);
-    return (res as List)
-        .cast<Map<String, dynamic>>()
-        .map(Profile.fromMap)
-        .toList();
+    final rows = await _api.getList('/team');
+    return rows.map(Profile.fromMap).toList();
+  }
+
+  Future<Profile> createMember({
+    required String fullName,
+    required String email,
+    required UserRole role,
+    required String password,
+  }) async {
+    final json = await _api.postJson(
+      '/team',
+      body: <String, dynamic>{
+        'fullName': fullName,
+        'email': email,
+        'role': role.dbValue,
+        'password': password,
+      },
+    );
+    return Profile.fromMap(json);
   }
 
   Future<void> updateMember({
@@ -27,10 +36,23 @@ class TeamRepository {
     required UserRole role,
     required bool isActive,
   }) async {
-    await _client.from('profiles').update({
-      'full_name': fullName.trim().isEmpty ? null : fullName.trim(),
-      'role': role.dbValue,
-      'is_active': isActive,
-    }).eq('id', id);
+    await _api.putJson(
+      '/team/$id',
+      body: <String, dynamic>{
+        'fullName': fullName,
+        'role': role.dbValue,
+        'isActive': isActive,
+      },
+    );
+  }
+
+  Future<void> resetPassword({
+    required String id,
+    required String password,
+  }) async {
+    await _api.postJson(
+      '/team/$id/reset-password',
+      body: <String, dynamic>{'password': password},
+    );
   }
 }

@@ -54,7 +54,10 @@ class _AppShellState extends State<AppShell> {
   String? _roleKey;
   _Destination? _selected;
   Map<_Destination, _NavItem> _items = const {};
-  List<_Destination> _bottomKeys = const [_Destination.dashboard, _Destination.profile];
+  List<_Destination> _bottomKeys = const [
+    _Destination.dashboard,
+    _Destination.profile,
+  ];
   List<_Destination> _drawerKeys = const [];
 
   @override
@@ -232,7 +235,8 @@ class _AppShellState extends State<AppShell> {
                   padding: EdgeInsets.only(
                     bottom: 104 + MediaQuery.viewPaddingOf(context).bottom,
                   ),
-                  child: current?.builder() ??
+                  child:
+                      current?.builder() ??
                       const Center(child: Text('No modules available')),
                 ),
                 if (bottomItems.isNotEmpty)
@@ -280,8 +284,8 @@ class _TopBar extends StatelessWidget {
                   child: Text(
                     'Open module',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 const PopupMenuDivider(),
@@ -332,8 +336,9 @@ class _TopBar extends StatelessWidget {
                     "Rhonalyn's",
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   Text(
                     currentLabel,
