@@ -4,11 +4,12 @@ import 'package:rhonalyns_pos_api/api.dart';
 import 'package:rhonalyns_pos_api/src/auth_service.dart';
 import 'package:rhonalyns_pos_api/src/config.dart';
 import 'package:rhonalyns_pos_api/src/database.dart';
+import 'package:rhonalyns_pos_api/src/env_loader.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 
 Future<void> main(List<String> arguments) async {
   try {
-    final config = ServerConfig.fromEnv();
+    final config = ServerConfig.fromEnv(loadEnvironment());
     final database = Database.fromConfig(config);
     final auth = AuthService(database, config);
     final securityContext = _buildSecurityContext(config);

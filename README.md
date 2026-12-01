@@ -45,7 +45,7 @@ alter role pos_api with login password 'replace-with-a-strong-password';
 
 ### 2. Configure the server
 
-Copy `server/.env.example` to your environment and set:
+Copy `server/.env.example` to `server/.env` (the server loads it automatically) and set:
 
 | Variable | Description |
 | --- | --- |
@@ -64,6 +64,8 @@ Copy `server/.env.example` to your environment and set:
 Set `TLS_CERT_FILE` and `TLS_KEY_FILE` together to serve HTTPS directly. Otherwise, terminate TLS at a reverse proxy and keep the API bound privately.
 
 `verifyca` is accepted as an alias for `verifyFull`; the client verifies the certificate chain and hostname.
+
+For a local PostgreSQL instance without TLS, set `DB_SSL_MODE=disable`. Use `verifyFull` for hosted or remote databases.
 
 ### 3. Bootstrap the first administrator
 
